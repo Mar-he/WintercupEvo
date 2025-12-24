@@ -67,14 +67,14 @@ const Dice3D: React.FC<Dice3DProps> = ({
   const getGradient = () => {
     if (!displayValue) return "from-gray-400 to-gray-600";
     const colors = [
-      "from-red-500 to-red-700",
-      "from-blue-500 to-blue-700",
-      "from-green-500 to-green-700",
-      "from-yellow-500 to-yellow-700",
-      "from-purple-500 to-purple-700",
-      "from-pink-500 to-pink-700",
-      "from-indigo-500 to-indigo-700",
-      "from-orange-500 to-orange-700",
+      "from-indigo-400 to-sky-500",
+      "from-teal-400 to-cyan-500",
+      "from-emerald-400 to-teal-500",
+      "from-amber-300 to-yellow-400",
+      "from-purple-300 to-indigo-400",
+      "from-rose-300 to-pink-400",
+      "from-blue-400 to-indigo-500",
+      "from-emerald-300 to-teal-500",
     ];
     return colors[(displayValue - 1) % colors.length];
   };

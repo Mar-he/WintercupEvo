@@ -8,7 +8,7 @@ const NavBar: React.FC = () => {
   const navigate = useNavigate();
   const { tournament } = useTournament();
   return (
-    <nav className="bg-linear-to-r from-purple-900/90 via-indigo-900/90 to-blue-900/90 backdrop-blur-lg border-b border-white/10 sticky top-0 z-50">
+    <nav className="bg-linear-to-r from-[#111827]/90 via-[#102133]/90 to-[#0f2730]/90 backdrop-blur-lg border-b border-white/10 sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo / Title */}
@@ -32,7 +32,7 @@ const NavBar: React.FC = () => {
             </button>
 
             <div className="px-4 py-2 rounded-lg bg-white/10 border border-white/10 text-white text-sm flex items-center gap-2">
-              <span className="text-purple-200">Current:</span>
+              <span className="text-indigo-100">Current:</span>
               <span className="font-semibold truncate max-w-50">
                 {tournament?.name || "None selected"}
               </span>
@@ -55,7 +55,7 @@ const NavBar: React.FC = () => {
 
             <button
               onClick={() => navigate("/setup")}
-              className="px-4 py-2 rounded-lg font-semibold text-sm bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white transition-all duration-200 border border-white/10 shadow-lg shadow-purple-500/20"
+              className="px-4 py-2 rounded-lg font-semibold text-sm bg-linear-to-r from-indigo-400 to-teal-400 hover:from-indigo-300 hover:to-teal-300 text-white transition-all duration-200 border border-white/10 shadow-lg shadow-indigo-400/25"
             >
               ➕ New Tournament
             </button>

@@ -49,34 +49,34 @@ const TournamentGrid: React.FC<TournamentGridProps> = ({
               </h3>
             )}
             {tournament.isFinished ? (
-              <span className="text-xs bg-green-500/20 text-green-200 px-2 py-1 rounded-full border border-green-400/30">
+              <span className="text-xs bg-emerald-400/15 text-emerald-100 px-2 py-1 rounded-full border border-emerald-300/30">
                 Finished
               </span>
             ) : (
-              <span className="text-xs bg-blue-500/20 text-blue-200 px-2 py-1 rounded-full border border-blue-400/30">
+              <span className="text-xs bg-indigo-400/15 text-indigo-100 px-2 py-1 rounded-full border border-indigo-300/30">
                 Ongoing
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2 mb-3 text-sm text-purple-200">
+          <div className="flex items-center gap-2 mb-3 text-sm text-indigo-200">
             <span className="bg-white/10 px-2 py-1 rounded">
               #{tournament.id}
             </span>
             <span>{tournament.totalTeams} teams</span>
             <span>· {tournament.totalGroups} groups</span>
           </div>
-          <p className="text-purple-200 text-sm mb-3">
+          <p className="text-indigo-200 text-sm mb-3">
             Created {new Date(tournament.createdAt).toLocaleString()}
           </p>
-          <p className="text-xs text-purple-300 mb-4">
+          <p className="text-xs text-indigo-200 mb-4">
             Last updated {new Date(tournament.updatedAt).toLocaleString()}
           </p>
           <div className="flex gap-2">
             <button
               onClick={async () => onOpenTournament(tournament.id)}
-              className="flex-1 py-2 rounded-lg bg-white/20 hover:bg-white/30 text-white font-semibold transition-colors"
+              className="flex-1 px-2 py-2 rounded-lg bg-white/20 hover:bg-white/30 text-white font-semibold transition-colors"
             >
-              Open {tournament.isFinished ? "results" : "tournament"}
+              Open {tournament.isFinished ? "results" : "trnmnt"}
             </button>
 
             {isEditing ? (
@@ -84,13 +84,13 @@ const TournamentGrid: React.FC<TournamentGridProps> = ({
                 <button
                   disabled={!editingName.trim() || isActionLoading}
                   onClick={async () => onSaveRename(tournament.id)}
-                  className="px-3 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-white text-sm disabled:opacity-70"
+                  className="px- py-2 rounded-lg bg-green-600 hover:bg-green-500 text-white text-sm disabled:opacity-70"
                 >
                   Save
                 </button>
                 <button
                   onClick={onCancelRename}
-                  className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm"
+                  className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition-colors"
                 >
                   Cancel
                 </button>
@@ -99,13 +99,13 @@ const TournamentGrid: React.FC<TournamentGridProps> = ({
               <>
                 <button
                   onClick={() => onStartRename(tournament.id, tournament.name)}
-                  className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm"
+                  className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold transition-colors"
                 >
-                  ✏️ Rename
+                  Rename
                 </button>
                 <button
                   onClick={() => onDeleteRequest(tournament.id)}
-                  className="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-white text-sm"
+                  className="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-white font-semibold transition-colors"
                 >
                   🗑 Delete
                 </button>

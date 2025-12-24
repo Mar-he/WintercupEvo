@@ -21,7 +21,7 @@ const DeleteTournamentModal: React.FC<DeleteTournamentModalProps> = ({
         <h3 className="text-2xl font-bold text-white mb-2">
           Delete tournament?
         </h3>
-        <p className="text-purple-200 mb-4">
+        <p className="text-muted mb-4">
           This will permanently delete the tournament and all of its teams,
           groups, and matches. This action cannot be undone.
         </p>

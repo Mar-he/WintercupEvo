@@ -12,7 +12,7 @@ const App: React.FC = () => {
   return (
     <TournamentProvider>
       <Router>
-        <div className="min-h-screen bg-linear-to-br from-purple-900 via-indigo-900 to-blue-900">
+        <div className="min-h-screen bg-linear-to-br from-[#111827] via-[#102133] to-[#0f2730]">
           <NavBar />
           <Routes>
             <Route path="/" element={<LandingPage />} />

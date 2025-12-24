@@ -41,52 +41,52 @@ const ResultsPage: React.FC = () => {
 
   const groupColors = [
     {
-      bg: "from-red-500 to-red-600",
-      light: "bg-red-50",
-      border: "border-red-200",
-      text: "text-red-700",
-    },
-    {
-      bg: "from-blue-500 to-blue-600",
-      light: "bg-blue-50",
-      border: "border-blue-200",
-      text: "text-blue-700",
-    },
-    {
-      bg: "from-green-500 to-green-600",
-      light: "bg-green-50",
-      border: "border-green-200",
-      text: "text-green-700",
-    },
-    {
-      bg: "from-yellow-500 to-yellow-600",
-      light: "bg-yellow-50",
-      border: "border-yellow-200",
-      text: "text-yellow-700",
-    },
-    {
-      bg: "from-purple-500 to-purple-600",
-      light: "bg-purple-50",
-      border: "border-purple-200",
-      text: "text-purple-700",
-    },
-    {
-      bg: "from-pink-500 to-pink-600",
-      light: "bg-pink-50",
-      border: "border-pink-200",
-      text: "text-pink-700",
-    },
-    {
-      bg: "from-indigo-500 to-indigo-600",
+      bg: "from-indigo-400 to-sky-400",
       light: "bg-indigo-50",
-      border: "border-indigo-200",
+      border: "border-indigo-100",
       text: "text-indigo-700",
     },
     {
-      bg: "from-orange-500 to-orange-600",
-      light: "bg-orange-50",
-      border: "border-orange-200",
-      text: "text-orange-700",
+      bg: "from-teal-400 to-cyan-400",
+      light: "bg-teal-50",
+      border: "border-teal-100",
+      text: "text-teal-700",
+    },
+    {
+      bg: "from-amber-300 to-yellow-400",
+      light: "bg-amber-50",
+      border: "border-amber-100",
+      text: "text-amber-700",
+    },
+    {
+      bg: "from-slate-400 to-slate-500",
+      light: "bg-slate-50",
+      border: "border-slate-100",
+      text: "text-slate-700",
+    },
+    {
+      bg: "from-purple-300 to-indigo-400",
+      light: "bg-purple-50",
+      border: "border-purple-100",
+      text: "text-purple-700",
+    },
+    {
+      bg: "from-rose-300 to-pink-400",
+      light: "bg-rose-50",
+      border: "border-rose-100",
+      text: "text-rose-700",
+    },
+    {
+      bg: "from-blue-300 to-indigo-400",
+      light: "bg-blue-50",
+      border: "border-blue-100",
+      text: "text-blue-700",
+    },
+    {
+      bg: "from-emerald-300 to-teal-400",
+      light: "bg-emerald-50",
+      border: "border-emerald-100",
+      text: "text-emerald-700",
     },
   ];
 
@@ -106,7 +106,7 @@ const ResultsPage: React.FC = () => {
                 </span>
               )}
             </div>
-            <p className="text-teal-200 text-lg">{tournament.name}</p>
+            <p className="text-muted text-lg">{tournament.name}</p>
           </div>
           <div className="flex gap-3">
             <button
@@ -126,14 +126,14 @@ const ResultsPage: React.FC = () => {
                     await finishTournament();
                   }
                 }}
-                className="px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-400 hover:to-emerald-400 text-white rounded-xl font-semibold transition-all hover:scale-105"
+                className="px-6 py-3 bg-gradient-to-r from-secondary to-accent hover:from-secondary/80 hover:to-accent/80 text-white rounded-xl font-semibold transition-all hover:scale-105"
               >
                 ✓ Finish Tournament
               </button>
             )}
             <button
               onClick={() => navigate("/")}
-              className="px-6 py-3 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-white rounded-xl font-semibold transition-all hover:scale-105"
+              className="px-6 py-3 bg-gradient-to-r from-primary to-secondary hover:from-primary/80 hover:to-secondary/80 text-white rounded-xl font-semibold transition-all hover:scale-105"
             >
               + New Tournament
             </button>
@@ -146,23 +146,23 @@ const ResultsPage: React.FC = () => {
             <div className="text-3xl font-black text-white">
               {groups.length}
             </div>
-            <div className="text-teal-200 text-sm">Groups</div>
+            <div className="text-muted text-sm">Groups</div>
           </div>
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20">
             <div className="text-3xl font-black text-white">{teams.length}</div>
-            <div className="text-teal-200 text-sm">Teams</div>
+            <div className="text-muted text-sm">Teams</div>
           </div>
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20">
             <div className="text-3xl font-black text-white">
               {matches.length}
             </div>
-            <div className="text-teal-200 text-sm">Total Matches</div>
+            <div className="text-muted text-sm">Total Matches</div>
           </div>
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20">
             <div className="text-3xl font-black text-white">
               {Math.ceil(teams.length / groups.length)}
             </div>
-            <div className="text-teal-200 text-sm">Avg Teams/Group</div>
+            <div className="text-muted text-sm">Avg Teams/Group</div>
           </div>
         </div>
 
@@ -172,7 +172,7 @@ const ResultsPage: React.FC = () => {
             onClick={() => setViewMode("card")}
             className={`px-6 py-3 rounded-lg font-semibold transition-all ${
               viewMode === "card"
-                ? "bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-lg"
+                ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg"
                 : "text-white/70 hover:text-white hover:bg-white/10"
             }`}
           >
@@ -182,7 +182,7 @@ const ResultsPage: React.FC = () => {
             onClick={() => setViewMode("table")}
             className={`px-6 py-3 rounded-lg font-semibold transition-all ${
               viewMode === "table"
-                ? "bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-lg"
+                ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg"
                 : "text-white/70 hover:text-white hover:bg-white/10"
             }`}
           >
@@ -192,7 +192,7 @@ const ResultsPage: React.FC = () => {
             onClick={() => setViewMode("bracket")}
             className={`px-6 py-3 rounded-lg font-semibold transition-all ${
               viewMode === "bracket"
-                ? "bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-lg"
+                ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg"
                 : "text-white/70 hover:text-white hover:bg-white/10"
             }`}
           >
@@ -520,7 +520,7 @@ const ResultsPage: React.FC = () => {
         )}
 
         {/* Print/Export Hint */}
-        <div className="mt-8 text-center text-teal-200 text-sm">
+        <div className="mt-8 text-center text-muted text-sm">
           💡 Tip: Use Ctrl+P to print this page or save as PDF
         </div>
       </div>

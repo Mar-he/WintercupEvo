@@ -79,21 +79,21 @@ const SetupPage: React.FC = () => {
         >
           {/* Tournament Name */}
           <div className="mb-6">
-            <label className="block text-purple-200 font-semibold mb-2">
+            <label className="block text-muted font-semibold mb-2">
               Tournament Name
             </label>
             <input
               type="text"
               value={tournamentName}
               onChange={(e) => setTournamentName(e.target.value)}
-              className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-muted focus:ring-2 focus:ring-primary focus:border-transparent"
               required
             />
           </div>
 
           {/* Team Count */}
           <div className="mb-6">
-            <label className="block text-purple-200 font-semibold mb-2">
+            <label className="block text-muted font-semibold mb-2">
               Number of Teams
             </label>
             <input
@@ -103,14 +103,14 @@ const SetupPage: React.FC = () => {
               onChange={(e) =>
                 handleTeamCountChange(parseInt(e.target.value) || 1)
               }
-              className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-muted focus:ring-2 focus:ring-primary focus:border-transparent"
               required
             />
           </div>
 
           {/* Group Count */}
           <div className="mb-6">
-            <label className="block text-purple-200 font-semibold mb-2">
+            <label className="block text-muted font-semibold mb-2">
               Number of Groups
             </label>
             <input
@@ -119,17 +119,17 @@ const SetupPage: React.FC = () => {
               max={totalTeams}
               value={totalGroups}
               onChange={(e) => setTotalGroups(parseInt(e.target.value) || 1)}
-              className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-muted focus:ring-2 focus:ring-primary focus:border-transparent"
               required
             />
           </div>
 
           {/* Distribution Info */}
-          <div className="mb-6 p-4 bg-purple-500/20 border border-purple-400/30 rounded-xl">
-            <h3 className="font-semibold text-purple-200 mb-2">
+          <div className="mb-6 p-4 bg-primary/10 border border-primary/25 rounded-xl">
+            <h3 className="font-semibold text-muted mb-2">
               Team Distribution:
             </h3>
-            <div className="text-purple-100">
+            <div className="text-white">
               {distribution.map((count, i) => (
                 <div key={i}>
                   Group {String.fromCharCode(65 + i)}: {count} team
@@ -141,7 +141,7 @@ const SetupPage: React.FC = () => {
 
           {/* Team Names */}
           <div className="mb-6">
-            <label className="block text-purple-200 font-semibold mb-2">
+            <label className="block text-muted font-semibold mb-2">
               Team Names
             </label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-2">
@@ -152,7 +152,7 @@ const SetupPage: React.FC = () => {
                   value={name}
                   onChange={(e) => handleTeamNameChange(index, e.target.value)}
                   placeholder={`Team ${index + 1}`}
-                  className="px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-muted focus:ring-2 focus:ring-primary focus:border-transparent"
                   required
                 />
               ))}
@@ -162,7 +162,7 @@ const SetupPage: React.FC = () => {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-purple-500/50"
+            className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/80 hover:to-secondary/80 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/30"
           >
             Proceed to Group selection
           </button>
