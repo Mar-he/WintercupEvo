@@ -133,14 +133,14 @@ const RollPage: React.FC = () => {
           <h1 className="text-5xl font-black text-white mb-2 tracking-tight">
             🎲 Team Assignment
           </h1>
-          <p className="text-muted text-lg">{tournament.name}</p>
+          <p className="text-indigo-300 text-lg">{tournament.name}</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Dice Area */}
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20">
             <h2 className="text-2xl font-bold text-white mb-6 text-center">
-              {allTeamsAssigned ? "🎉 All Teams Assigned!" : "Roll the Dice!"}
+              {allTeamsAssigned ? "All Teams Assigned!" : "Roll the Dice!"}
             </h2>
 
             {/* 3D Dice */}
@@ -226,7 +226,7 @@ const RollPage: React.FC = () => {
 
             {/* Progress Bar */}
             <div className="mt-8">
-              <div className="flex justify-between text-sm text-muted mb-2">
+              <div className="flex justify-between text-sm text-indigo-300 mb-2">
                 <span>Progress</span>
                 <span className="font-bold">
                   {tournament.totalTeams - unassignedTeams.length} /{" "}
@@ -251,7 +251,7 @@ const RollPage: React.FC = () => {
           {/* Current Groups Display */}
           <div className="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20">
             <h2 className="text-2xl font-bold text-white mb-6">
-              📋 Current Groups
+              Current Groups
             </h2>
 
             <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
@@ -350,7 +350,7 @@ const RollPage: React.FC = () => {
         <div className="mt-6 text-center">
           <button
             onClick={() => navigate("/")}
-            className="text-muted hover:text-white transition-colors duration-200"
+            className="text-indigo-300 hover:text-white transition-colors duration-200"
           >
             ← Back to Tournaments
           </button>

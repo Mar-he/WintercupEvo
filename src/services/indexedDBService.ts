@@ -1,9 +1,34 @@
-import { Tournament, Team, Group, Match } from '../models/types';
+import {
+  Tournament,
+  Team,
+  Group,
+  Match,
+  Sport,
+  SportRules,
+  createDefaultRules,
+} from '../models/types';
 
 class IndexedDBService {
   private db: IDBDatabase | null = null;
   private dbName = 'TournamentDB';
   private version = 1;
+
+  private withDefaultRules(tournament: any): Tournament {
+    const sport: Sport = (tournament?.sport as Sport) || 'Volleyball';
+    const baseRules = createDefaultRules(sport);
+    const rules: SportRules = tournament?.rules
+      ? ({ ...baseRules, ...(tournament.rules as Record<string, unknown>), sport } as SportRules)
+      : baseRules;
+
+    return {
+      ...tournament,
+      sport,
+      rules,
+      isFinished: tournament?.isFinished ?? false,
+      createdAt: new Date(tournament.createdAt),
+      updatedAt: new Date(tournament.updatedAt),
+    };
+  }
 
   async initialize(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -39,12 +64,20 @@ class IndexedDBService {
   }
 
   // Tournament operations
-  async createTournament(name: string, totalTeams: number, totalGroups: number): Promise<Tournament> {
+  async createTournament(
+    name: string,
+    totalTeams: number,
+    totalGroups: number,
+    sport: Sport,
+    rules: SportRules = createDefaultRules(sport)
+  ): Promise<Tournament> {
     if (!this.db) throw new Error('Database not initialized');
 
     const now = new Date();
     const tournament = {
       name,
+      sport,
+      rules,
       totalTeams,
       totalGroups,
       isFinished: false,
@@ -81,12 +114,7 @@ class IndexedDBService {
           resolve(null);
           return;
         }
-        resolve({
-          ...result,
-          isFinished: result.isFinished ?? false,
-          createdAt: new Date(result.createdAt),
-          updatedAt: new Date(result.updatedAt),
-        });
+        resolve(this.withDefaultRules(result));
       };
       request.onerror = () => reject(request.error);
     });
@@ -104,12 +132,7 @@ class IndexedDBService {
         const cursor = request.result;
         if (cursor) {
           const result = cursor.value;
-          resolve({
-            ...result,
-            isFinished: result.isFinished ?? false,
-            createdAt: new Date(result.createdAt),
-            updatedAt: new Date(result.updatedAt),
-          });
+          resolve(this.withDefaultRules(result));
         } else {
           resolve(null);
         }
@@ -127,12 +150,7 @@ class IndexedDBService {
       const request = store.getAll();
 
       request.onsuccess = () => {
-        const tournaments = request.result.map((t: any) => ({
-          ...t,
-          isFinished: t.isFinished ?? false,
-          createdAt: new Date(t.createdAt),
-          updatedAt: new Date(t.updatedAt),
-        }));
+        const tournaments = request.result.map((t: any) => this.withDefaultRules(t));
         // Sort by creation date, newest first
         tournaments.sort((a: Tournament, b: Tournament) =>
           b.createdAt.getTime() - a.createdAt.getTime()
@@ -189,11 +207,7 @@ class IndexedDBService {
 
         const updateRequest = store.put(tournament);
         updateRequest.onsuccess = () =>
-          resolve({
-            ...tournament,
-            createdAt: new Date(tournament.createdAt),
-            updatedAt: new Date(tournament.updatedAt),
-          });
+          resolve(this.withDefaultRules(tournament));
         updateRequest.onerror = () => reject(updateRequest.error);
       };
       getRequest.onerror = () => reject(getRequest.error);

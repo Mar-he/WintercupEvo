@@ -5,7 +5,7 @@ import React, {
   useEffect,
   ReactNode,
 } from "react";
-import { Tournament, Team, Group, Match } from "../models/types";
+import { Tournament, Team, Group, Match, Sport } from "../models/types";
 import { dbService } from "../services/database";
 import {
   calculateTeamDistribution,
@@ -24,7 +24,8 @@ interface TournamentContextType {
     name: string,
     totalTeams: number,
     totalGroups: number,
-    teamNames: string[]
+    teamNames: string[],
+    sport: Sport
   ) => Promise<Tournament | null>;
 
   // Tournament management
@@ -34,7 +35,10 @@ interface TournamentContextType {
     groups: Group[];
     matches: Match[];
   } | null>;
-  renameTournament: (tournamentId: number, name: string) => Promise<Tournament | null>;
+  renameTournament: (
+    tournamentId: number,
+    name: string
+  ) => Promise<Tournament | null>;
   deleteTournament: (tournamentId: number) => Promise<void>;
   refreshTournaments: () => Promise<void>;
   finishTournament: () => Promise<void>;
@@ -49,6 +53,9 @@ interface TournamentContextType {
   // Utility
   isLoading: boolean;
   error: string | null;
+
+  // kind of sport
+  sport: Sport | null;
 }
 
 const TournamentContext = createContext<TournamentContextType | undefined>(
@@ -214,14 +221,16 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
     name: string,
     totalTeams: number,
     totalGroups: number,
-    teamNames: string[]
+    teamNames: string[],
+    sport: Sport
   ) => {
     try {
       // Create tournament
       const newTournament = await dbService.createTournament(
         name,
         totalTeams,
-        totalGroups
+        totalGroups,
+        sport
       );
       setTournament(newTournament);
 
@@ -342,6 +351,7 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
         generateMatches,
         isLoading,
         error,
+        sport: tournament ? tournament.sport : null,
       }}
     >
       {children}

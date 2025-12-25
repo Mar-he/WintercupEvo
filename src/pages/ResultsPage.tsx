@@ -9,7 +9,7 @@ type ViewMode = "card" | "table" | "bracket";
 const ResultsPage: React.FC = () => {
   const navigate = useNavigate();
   const { tournamentId } = useParams();
-  const { tournament, groups, teams, matches, finishTournament } =
+  const { tournament, groups, teams, matches, finishTournament, sport } =
     useTournament();
 
   const [viewMode, setViewMode] = useState<ViewMode>("card");
@@ -98,7 +98,7 @@ const ResultsPage: React.FC = () => {
           <div>
             <div className="flex items-center gap-3 mb-2">
               <h1 className="text-4xl md:text-5xl font-black text-white">
-                🏆 Tournament Results
+                Tournament Details
               </h1>
               {tournament.isFinished && (
                 <span className="text-sm bg-green-500/20 text-green-300 px-3 py-1 rounded-full border border-green-400/30">
@@ -106,15 +106,9 @@ const ResultsPage: React.FC = () => {
                 </span>
               )}
             </div>
-            <p className="text-muted text-lg">{tournament.name}</p>
+            <p className="text-indigo-100 text-lg">{tournament.name}</p>
           </div>
           <div className="flex gap-3">
-            <button
-              onClick={() => navigate(getStepPath("roll", tournament))}
-              className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-all border border-white/20"
-            >
-              ← Back to Roll
-            </button>
             {!tournament.isFinished && (
               <button
                 onClick={async () => {
@@ -126,14 +120,14 @@ const ResultsPage: React.FC = () => {
                     await finishTournament();
                   }
                 }}
-                className="px-6 py-3 bg-gradient-to-r from-secondary to-accent hover:from-secondary/80 hover:to-accent/80 text-white rounded-xl font-semibold transition-all hover:scale-105"
+                className="px-6 py-3 rounded-xl bg-linear-to-r from-indigo-400 to-teal-400 hover:from-indigo-300 hover:to-teal-300 text-white transition-all duration-200"
               >
                 ✓ Finish Tournament
               </button>
             )}
             <button
               onClick={() => navigate("/")}
-              className="px-6 py-3 bg-gradient-to-r from-primary to-secondary hover:from-primary/80 hover:to-secondary/80 text-white rounded-xl font-semibold transition-all hover:scale-105"
+              className="px-6 py-3 bg-linear-to-r from-teal-400 to-cyan-400 hover:from-teal-300 hover:to-cyan-300 text-white rounded-xl font-semibold transition-all hover:scale-105"
             >
               + New Tournament
             </button>
@@ -141,28 +135,32 @@ const ResultsPage: React.FC = () => {
         </div>
 
         {/* Stats Summary */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+          <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20">
+            <div className="text-3xl font-black text-white">{sport}</div>
+            <div className="text-indigo-200 text-sm">Sport</div>
+          </div>
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20">
             <div className="text-3xl font-black text-white">
               {groups.length}
             </div>
-            <div className="text-muted text-sm">Groups</div>
+            <div className="text-indigo-200 text-sm">Groups</div>
           </div>
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20">
             <div className="text-3xl font-black text-white">{teams.length}</div>
-            <div className="text-muted text-sm">Teams</div>
+            <div className="text-indigo-200 text-sm">Teams</div>
           </div>
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20">
             <div className="text-3xl font-black text-white">
               {matches.length}
             </div>
-            <div className="text-muted text-sm">Total Matches</div>
+            <div className="text-indigo-200 text-sm">Total Matches</div>
           </div>
           <div className="bg-white/10 backdrop-blur-lg rounded-xl p-4 border border-white/20">
             <div className="text-3xl font-black text-white">
               {Math.ceil(teams.length / groups.length)}
             </div>
-            <div className="text-muted text-sm">Avg Teams/Group</div>
+            <div className="text-indigo-200 text-sm">Avg Teams/Group</div>
           </div>
         </div>
 
@@ -520,7 +518,7 @@ const ResultsPage: React.FC = () => {
         )}
 
         {/* Print/Export Hint */}
-        <div className="mt-8 text-center text-muted text-sm">
+        <div className="mt-8 text-center text-indigo-300 text-sm">
           💡 Tip: Use Ctrl+P to print this page or save as PDF
         </div>
       </div>

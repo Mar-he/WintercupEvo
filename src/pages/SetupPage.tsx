@@ -3,12 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { useTournament } from "../context/TournamentContext";
 import { getStepPath } from "../services/workflow";
 import { calculateTeamDistribution } from "../services/teamDistribution";
+import { Sport } from "../models/types";
 
 const SetupPage: React.FC = () => {
   const navigate = useNavigate();
   const { createTournament } = useTournament();
 
   const [tournamentName, setTournamentName] = useState("Wintercup Tournament");
+  const [sport, setSport] = useState<Sport>("Volleyball");
   const [totalTeams, setTotalTeams] = useState(8);
   const [totalGroups, setTotalGroups] = useState(2);
   const [teamNames, setTeamNames] = useState<string[]>(
@@ -57,7 +59,8 @@ const SetupPage: React.FC = () => {
       tournamentName,
       totalTeams,
       totalGroups,
-      teamNames
+      teamNames,
+      sport
     );
     if (newTournament) {
       navigate(getStepPath("roll", newTournament));
@@ -79,7 +82,7 @@ const SetupPage: React.FC = () => {
         >
           {/* Tournament Name */}
           <div className="mb-6">
-            <label className="block text-muted font-semibold mb-2">
+            <label className="block text-indigo-200 font-semibold mb-2">
               Tournament Name
             </label>
             <input
@@ -91,9 +94,46 @@ const SetupPage: React.FC = () => {
             />
           </div>
 
+          {/* Sport */}
+          <div className="mb-6">
+            <label className="block text-indigo-200 font-semibold mb-2">
+              Sport
+            </label>
+            <select
+              value={sport}
+              onChange={(e) => setSport(e.target.value as Sport)}
+              className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-muted focus:ring-2 focus:ring-primary focus:border-transparent"
+            >
+              <option value="Volleyball">Volleyball</option>
+              <option value="Football">Football</option>
+            </select>
+
+            <div className="mt-3 p-4 bg-white/5 border border-white/10 rounded-xl text-sm text-indigo-200">
+              <div className="text-white font-semibold mb-2">Rule stub</div>
+              {sport === "Volleyball" ? (
+                <ul className="list-disc list-inside space-y-1 text-white/80">
+                  <li>Number of rounds per match</li>
+                  <li>Points to win per round</li>
+                  <li>Tie possible</li>
+                  <li>Minutes per round</li>
+                  <li>Minimum players per team</li>
+                </ul>
+              ) : (
+                <ul className="list-disc list-inside space-y-1 text-white/80">
+                  <li>Half time length</li>
+                  <li>Minimum players per team</li>
+                </ul>
+              )}
+              <p className="text-xs text-indigo-200 mt-2">
+                Optional rules can be configured later; defaults are left empty
+                for now.
+              </p>
+            </div>
+          </div>
+
           {/* Team Count */}
           <div className="mb-6">
-            <label className="block text-muted font-semibold mb-2">
+            <label className="block text-indigo-200 font-semibold mb-2">
               Number of Teams
             </label>
             <input
@@ -110,7 +150,7 @@ const SetupPage: React.FC = () => {
 
           {/* Group Count */}
           <div className="mb-6">
-            <label className="block text-muted font-semibold mb-2">
+            <label className="block text-indigo-200 font-semibold mb-2">
               Number of Groups
             </label>
             <input
@@ -126,7 +166,7 @@ const SetupPage: React.FC = () => {
 
           {/* Distribution Info */}
           <div className="mb-6 p-4 bg-primary/10 border border-primary/25 rounded-xl">
-            <h3 className="font-semibold text-muted mb-2">
+            <h3 className="font-semibold text-indigo-200 mb-2">
               Team Distribution:
             </h3>
             <div className="text-white">
@@ -141,7 +181,7 @@ const SetupPage: React.FC = () => {
 
           {/* Team Names */}
           <div className="mb-6">
-            <label className="block text-muted font-semibold mb-2">
+            <label className="block text-indigo-200 font-semibold mb-2">
               Team Names
             </label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-2">
@@ -162,7 +202,7 @@ const SetupPage: React.FC = () => {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-gradient-to-r from-primary to-secondary hover:from-primary/80 hover:to-secondary/80 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/30"
+            className="w-full  text-white font-bold py-4 px-6 rounded-xl bg-linear-to-r from-indigo-400 to-teal-400 hover:from-indigo-300 hover:to-teal-300 transition-all duration-200 border border-white/10 shadow-lg shadow-indigo-400/25"
           >
             Proceed to Group selection
           </button>

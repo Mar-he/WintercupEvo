@@ -1,4 +1,12 @@
-import { Tournament, Team, Group, Match } from '../models/types';
+import {
+  Tournament,
+  Team,
+  Group,
+  Match,
+  Sport,
+  SportRules,
+  createDefaultRules,
+} from '../models/types';
 
 // Check if we're in a browser environment
 const isBrowser = typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
@@ -41,8 +49,11 @@ class DatabaseService {
       CREATE TABLE IF NOT EXISTS tournaments (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
+        sport TEXT NOT NULL,
+        rules TEXT,
         totalTeams INTEGER NOT NULL,
         totalGroups INTEGER NOT NULL,
+        isFinished INTEGER DEFAULT 0,
         createdAt TEXT NOT NULL,
         updatedAt TEXT NOT NULL
       );
@@ -75,31 +86,94 @@ class DatabaseService {
         FOREIGN KEY (team2Id) REFERENCES teams(id) ON DELETE CASCADE
       );
     `);
+
+    this.ensureTournamentColumns();
+  }
+
+  private ensureTournamentColumns() {
+    if (!this.db) return;
+
+    const columns = this.db.prepare("PRAGMA table_info(tournaments)").all();
+    const columnNames = columns.map((col: any) => col.name);
+
+    const addColumn = (definition: string, name: string) => {
+      if (!columnNames.includes(name)) {
+        this.db.prepare(`ALTER TABLE tournaments ADD COLUMN ${definition}`).run();
+      }
+    };
+
+    addColumn("sport TEXT DEFAULT 'Volleyball'", "sport");
+    addColumn("rules TEXT", "rules");
+    addColumn("isFinished INTEGER DEFAULT 0", "isFinished");
+  }
+
+  private parseRules(rawRules: unknown, sport: Sport): SportRules {
+    if (!rawRules) return createDefaultRules(sport);
+
+    if (typeof rawRules === 'string') {
+      try {
+        const parsed = JSON.parse(rawRules);
+        return { ...createDefaultRules(sport), ...parsed, sport } as SportRules;
+      } catch {
+        return createDefaultRules(sport);
+      }
+    }
+
+    if (typeof rawRules === 'object') {
+      return { ...createDefaultRules(sport), ...(rawRules as Record<string, unknown>), sport } as SportRules;
+    }
+
+    return createDefaultRules(sport);
+  }
+
+  private normalizeTournament(row: any): Tournament {
+    const sport: Sport = (row?.sport as Sport) || 'Volleyball';
+    const rules = this.parseRules(row?.rules, sport);
+
+    return {
+      id: row.id,
+      name: row.name,
+      sport,
+      rules,
+      totalTeams: row.totalTeams,
+      totalGroups: row.totalGroups,
+      isFinished: Boolean(row.isFinished),
+      createdAt: new Date(row.createdAt),
+      updatedAt: new Date(row.updatedAt),
+    };
   }
 
   // Tournament operations
-  async createTournament(name: string, totalTeams: number, totalGroups: number): Promise<Tournament> {
+  async createTournament(
+    name: string,
+    totalTeams: number,
+    totalGroups: number,
+    sport: Sport,
+    rules: SportRules = createDefaultRules(sport)
+  ): Promise<Tournament> {
     if (!this.db) throw new Error('Database not initialized');
 
     if (this.isIndexedDB) {
-      return this.db.createTournament(name, totalTeams, totalGroups);
+      return this.db.createTournament(name, totalTeams, totalGroups, sport, rules);
     }
 
     const now = new Date().toISOString();
     const result = this.db.prepare(`
-      INSERT INTO tournaments (name, totalTeams, totalGroups, isFinished, createdAt, updatedAt)
-      VALUES (?, ?, ?, 0, ?, ?)
-    `).run(name, totalTeams, totalGroups, now, now);
+      INSERT INTO tournaments (name, sport, rules, totalTeams, totalGroups, isFinished, createdAt, updatedAt)
+      VALUES (?, ?, ?, ?, ?, 0, ?, ?)
+    `).run(name, sport, JSON.stringify(rules), totalTeams, totalGroups, now, now);
 
-    return {
+    return this.normalizeTournament({
       id: result.lastInsertRowid as number,
       name,
+      sport,
+      rules: JSON.stringify(rules),
       totalTeams,
       totalGroups,
-      isFinished: false,
-      createdAt: new Date(now),
-      updatedAt: new Date(now),
-    };
+      isFinished: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
   }
 
   async getTournament(id: number): Promise<Tournament | null> {
@@ -112,12 +186,7 @@ class DatabaseService {
     const row = this.db.prepare('SELECT * FROM tournaments WHERE id = ?').get(id) as any;
     if (!row) return null;
 
-    return {
-      ...row,
-      isFinished: Boolean(row.isFinished),
-      createdAt: new Date(row.createdAt),
-      updatedAt: new Date(row.updatedAt),
-    };
+    return this.normalizeTournament(row);
   }
 
   async getLatestTournament(): Promise<Tournament | null> {
@@ -130,12 +199,7 @@ class DatabaseService {
     const row = this.db.prepare('SELECT * FROM tournaments ORDER BY id DESC LIMIT 1').get() as any;
     if (!row) return null;
 
-    return {
-      ...row,
-      isFinished: Boolean(row.isFinished),
-      createdAt: new Date(row.createdAt),
-      updatedAt: new Date(row.updatedAt),
-    };
+    return this.normalizeTournament(row);
   }
 
   async getAllTournaments(): Promise<Tournament[]> {
@@ -146,12 +210,7 @@ class DatabaseService {
     }
 
     const rows = this.db.prepare('SELECT * FROM tournaments ORDER BY createdAt DESC').all() as any[];
-    return rows.map(row => ({
-      ...row,
-      isFinished: Boolean(row.isFinished),
-      createdAt: new Date(row.createdAt),
-      updatedAt: new Date(row.updatedAt),
-    }));
+    return rows.map(row => this.normalizeTournament(row));
   }
 
   async finishTournament(tournamentId: number): Promise<void> {

@@ -1,6 +1,45 @@
+export type Sport = "Volleyball" | "Football";
+
+interface BaseRules {
+  minPlayersPerTeam: number | null;
+}
+
+export interface VolleyballRules extends BaseRules {
+  sport: "Volleyball";
+  roundsPerMatch: number | null;
+  pointsToWinPerRound: number | null;
+  tiePossible: boolean | null;
+  minutesPerRound: number | null;
+}
+
+export interface FootballRules extends BaseRules {
+  sport: "Football";
+  halfTimeLengthMinutes: number | null;
+}
+
+export type SportRules = VolleyballRules | FootballRules;
+
+export const createDefaultRules = (sport: Sport): SportRules =>
+  sport === "Volleyball"
+    ? {
+      sport,
+      minPlayersPerTeam: null,
+      roundsPerMatch: null,
+      pointsToWinPerRound: null,
+      tiePossible: null,
+      minutesPerRound: null,
+    }
+    : {
+      sport,
+      minPlayersPerTeam: null,
+      halfTimeLengthMinutes: null,
+    };
+
 export interface Tournament {
   id: number;
   name: string;
+  sport: Sport;
+  rules: SportRules;
   totalTeams: number;
   totalGroups: number;
   isFinished: boolean;
