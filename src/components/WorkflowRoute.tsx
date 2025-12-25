@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useParams } from "@tanstack/react-router";
 import { useTournament } from "../context/TournamentContext";
 import {
   WorkflowStep,
@@ -15,7 +15,7 @@ interface WorkflowRouteProps {
 }
 
 const WorkflowRoute: React.FC<WorkflowRouteProps> = ({ step, children }) => {
-  const { tournamentId, tournamentSlug } = useParams();
+  const { tournamentId, tournamentSlug } = useParams({ strict: false });
   const { tournament, teams, loadTournament, isLoading } = useTournament();
   const [isSyncing, setIsSyncing] = useState(false);
 

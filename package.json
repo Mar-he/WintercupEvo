@@ -2,6 +2,7 @@
   "name": "wintercupevo",
   "version": "1.0.0",
   "description": "Tournament Planner for Mixed Volleyball/Football Tournaments",
+  "type": "module",
   "main": "electron/main.js",
   "author": "Wintercup Team",
   "license": "MIT",
@@ -54,11 +55,14 @@
     "planner"
   ],
   "dependencies": {
+    "@tanstack/react-router": "^1.96.10",
+    "@tanstack/react-router-devtools": "^1.96.10",
+    "@tanstack/react-start": "^1.96.10",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "react-router-dom": "^7.11.0"
+    "react-dom": "^19.2.3"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
     "@types/better-sqlite3": "^7.6.13",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",

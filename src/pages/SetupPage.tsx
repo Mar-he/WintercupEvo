@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { useTournament } from "../context/TournamentContext";
 import { getStepPath } from "../services/workflow";
 import { calculateTeamDistribution } from "../services/teamDistribution";
@@ -63,7 +63,7 @@ const SetupPage: React.FC = () => {
       sport
     );
     if (newTournament) {
-      navigate(getStepPath("roll", newTournament));
+      navigate({ to: getStepPath("roll", newTournament) });
     }
   };
 

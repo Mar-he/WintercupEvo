@@ -1,5 +1,5 @@
 import React from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useTournament } from "../context/TournamentContext";
 import { getStepPath } from "../services/workflow";
 
@@ -20,7 +20,7 @@ const NavBar: React.FC = () => {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => navigate("/")}
+              onClick={() => navigate({ to: "/" })}
               className={
                 location.pathname === "/"
                   ? "px-4 py-2 rounded-lg font-semibold text-sm bg-white/20 text-white shadow-lg shadow-purple-500/20 border border-white/10"
@@ -38,12 +38,12 @@ const NavBar: React.FC = () => {
               {tournament && (
                 <button
                   onClick={() =>
-                    navigate(
-                      getStepPath(
+                    navigate({
+                      to: getStepPath(
                         tournament.isFinished ? "results" : "roll",
                         tournament
-                      )
-                    )
+                      ),
+                    })
                   }
                   className="ml-2 text-xs px-2 py-1 bg-white/20 rounded-md hover:bg-white/30 transition-colors"
                 >
@@ -53,7 +53,7 @@ const NavBar: React.FC = () => {
             </div>
 
             <button
-              onClick={() => navigate("/setup")}
+              onClick={() => navigate({ to: "/setup" })}
               className="px-4 py-2 rounded-lg font-semibold text-sm bg-linear-to-r from-indigo-400 to-teal-400 hover:from-indigo-300 hover:to-teal-300 text-white transition-all duration-200 border border-white/10 shadow-lg shadow-indigo-400/25"
             >
               ➕ New Tournament

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useTournament } from "../context/TournamentContext";
 import { Team } from "../models/types";
 import { getStepPath } from "../services/workflow";
@@ -8,7 +8,7 @@ type ViewMode = "card" | "table" | "bracket";
 
 const ResultsPage: React.FC = () => {
   const navigate = useNavigate();
-  const { tournamentId } = useParams();
+  const { tournamentId } = useParams({ strict: false });
   const { tournament, groups, teams, matches, finishTournament, sport } =
     useTournament();
 
@@ -16,12 +16,12 @@ const ResultsPage: React.FC = () => {
 
   useEffect(() => {
     if (!tournament) {
-      navigate("/");
+      navigate({ to: "/" });
       return;
     }
 
     if (tournamentId && Number(tournamentId) !== tournament.id) {
-      navigate(getStepPath("results", tournament), { replace: true });
+      navigate({ to: getStepPath("results", tournament), replace: true });
     }
   }, [tournament, navigate, tournamentId]);
 
@@ -126,7 +126,7 @@ const ResultsPage: React.FC = () => {
               </button>
             )}
             <button
-              onClick={() => navigate("/")}
+              onClick={() => navigate({ to: "/" })}
               className="px-6 py-3 bg-linear-to-r from-teal-400 to-cyan-400 hover:from-teal-300 hover:to-cyan-300 text-white rounded-xl font-semibold transition-all hover:scale-105"
             >
               + New Tournament

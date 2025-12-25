@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { useTournament } from "../../context/TournamentContext";
 import { getStepPath } from "../../services/workflow";
 import DeleteTournamentModal from "./DeleteTournamentModal";
@@ -31,7 +31,7 @@ const LandingPage: React.FC = () => {
 
     const hasUnassignedTeams = data.teams.some((team) => team.groupId === null);
     const targetStep = hasUnassignedTeams ? "roll" : "results";
-    navigate(getStepPath(targetStep, data.tournament));
+    navigate({ to: getStepPath(targetStep, data.tournament) });
   };
 
   const handleSaveRename = async (tournamentId: number) => {
@@ -55,7 +55,7 @@ const LandingPage: React.FC = () => {
     <>
       <div className="p-8">
         <div className="max-w-6xl mx-auto space-y-8">
-          <LandingHero onCreate={() => navigate("/setup")} />
+          <LandingHero onCreate={() => navigate({ to: "/setup" })} />
 
           <TournamentSection
             title="Ongoing"

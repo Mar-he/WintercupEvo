@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useTournament } from "../context/TournamentContext";
 import Dice3D from "../components/Dice3D";
 import Confetti from "../components/Confetti";
@@ -8,7 +8,7 @@ import { getStepPath } from "../services/workflow";
 
 const RollPage: React.FC = () => {
   const navigate = useNavigate();
-  const { tournamentId } = useParams();
+  const { tournamentId } = useParams({ strict: false });
   const {
     tournament,
     groups,
@@ -33,12 +33,12 @@ const RollPage: React.FC = () => {
 
   useEffect(() => {
     if (!tournament) {
-      navigate("/");
+      navigate({ to: "/" });
       return;
     }
 
     if (tournamentId && Number(tournamentId) !== tournament.id) {
-      navigate(getStepPath("roll", tournament), { replace: true });
+      navigate({ to: getStepPath("roll", tournament), replace: true });
     }
   }, [tournament, navigate, tournamentId]);
 
@@ -108,7 +108,7 @@ const RollPage: React.FC = () => {
   const handleFinish = async () => {
     await generateMatches();
     if (tournament) {
-      navigate(getStepPath("results", tournament));
+      navigate({ to: getStepPath("results", tournament) });
     }
   };
 
@@ -349,7 +349,7 @@ const RollPage: React.FC = () => {
         {/* Back Button */}
         <div className="mt-6 text-center">
           <button
-            onClick={() => navigate("/")}
+            onClick={() => navigate({ to: "/" })}
             className="text-indigo-300 hover:text-white transition-colors duration-200"
           >
             ← Back to Tournaments
