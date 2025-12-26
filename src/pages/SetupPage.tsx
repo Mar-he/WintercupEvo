@@ -45,8 +45,15 @@ const SetupPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (totalTeams < 1 || totalGroups < 1) {
-      alert("Please enter at least 1 team and 1 group");
+    if (totalTeams < 1) {
+      alert("Please enter at least 1 team");
+      return;
+    }
+
+    if (totalGroups < 2) {
+      alert(
+        "At least 2 groups are required because there is always a group stage."
+      );
       return;
     }
 
@@ -155,10 +162,10 @@ const SetupPage: React.FC = () => {
             </label>
             <input
               type="number"
-              min="1"
+              min="2"
               max={totalTeams}
               value={totalGroups}
-              onChange={(e) => setTotalGroups(parseInt(e.target.value) || 1)}
+              onChange={(e) => setTotalGroups(parseInt(e.target.value) || 2)}
               className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-muted focus:ring-2 focus:ring-primary focus:border-transparent"
               required
             />

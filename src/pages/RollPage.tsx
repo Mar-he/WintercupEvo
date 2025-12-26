@@ -106,10 +106,13 @@ const RollPage: React.FC = () => {
   };
 
   const handleFinish = async () => {
-    await generateMatches();
-    if (tournament) {
-      navigate({ to: getStepPath("results", tournament) });
+    if (!tournament) return;
+
+    if (tournament.sport === "Football") {
+      await generateMatches();
     }
+
+    navigate({ to: getStepPath("results", tournament) });
   };
 
   const handleRollComplete = useCallback(() => {
@@ -220,7 +223,9 @@ const RollPage: React.FC = () => {
                 onClick={handleFinish}
                 className="w-full py-5 rounded-xl font-bold text-xl bg-linear-to-r from-secondary to-accent hover:from-secondary/80 hover:to-accent/80 text-white transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-secondary/30"
               >
-                🏆 View Results →
+                {tournament?.sport === "Volleyball"
+                  ? "📋 View Groups →"
+                  : "🏆 View Results →"}
               </button>
             )}
 

@@ -35,6 +35,30 @@ export const createDefaultRules = (sport: Sport): SportRules =>
       halfTimeLengthMinutes: null,
     };
 
+export type MatchPeriodType = "half" | "set";
+
+export interface MatchPeriod {
+  index: number;
+  label: string;
+  type: MatchPeriodType;
+  team1Score: number | null;
+  team2Score: number | null;
+}
+
+export interface MatchSummary {
+  totals: { team1: number; team2: number };
+  setsWon?: { team1: number; team2: number };
+  balls?: { team1: number; team2: number };
+  pointsAwarded: { team1: number; team2: number };
+  winnerTeamId: number | null;
+  isDraw: boolean;
+}
+
+export interface MatchDetails {
+  periods: MatchPeriod[];
+  summary: MatchSummary;
+}
+
 export interface Tournament {
   id: number;
   name: string;
@@ -68,6 +92,9 @@ export interface Match {
   team1Id: number;
   team2Id: number;
   status: 'pending' | 'in_progress' | 'completed';
+  sport: Sport;
+  details: MatchDetails;
+  stage: 'group' | 'semi' | 'placement' | 'third_place' | 'final';
 }
 
 export type MatchStatus = Match['status'];

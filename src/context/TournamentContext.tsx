@@ -16,7 +16,10 @@ import {
   loadTournamentServerFn,
   refreshTournamentsServerFn,
   renameTournamentServerFn,
+  updateMatchScoreServerFn,
+  startFinalRoundServerFn,
 } from "../server/tournamentFns";
+import { MatchPeriod } from "../models/types";
 
 interface TournamentContextType {
   tournament: Tournament | null;
@@ -55,6 +58,10 @@ interface TournamentContextType {
 
   // Results actions
   generateMatches: () => Promise<void>;
+  startFinalRound: () => Promise<void>;
+
+  // Match scoring
+  updateMatchScore: (matchId: number, periods: MatchPeriod[]) => Promise<void>;
 
   // Utility
   isLoading: boolean;
@@ -293,6 +300,42 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
     }
   };
 
+  const startFinalRound = async () => {
+    if (!tournament) return;
+
+    try {
+      const result = await startFinalRoundServerFn({
+        data: { tournamentId: tournament.id },
+      });
+      if (result.matches) {
+        setMatches(result.matches);
+      }
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to start final round"
+      );
+    }
+  };
+
+  const updateMatchScore = async (matchId: number, periods: MatchPeriod[]) => {
+    try {
+      const result = await updateMatchScoreServerFn({
+        data: { matchId, periods },
+      });
+      if (result?.match) {
+        setMatches((prev) =>
+          prev.map((m) => (m.id === matchId ? result.match! : m))
+        );
+      }
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to update match score"
+      );
+    }
+  };
+
   return (
     <TournamentContext.Provider
       value={{
@@ -310,6 +353,8 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
         assignNextTeamToRandomGroup,
         getUnassignedTeams,
         generateMatches,
+        startFinalRound,
+        updateMatchScore,
         isLoading,
         error,
         sport: tournament ? tournament.sport : null,
