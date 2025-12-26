@@ -19,7 +19,7 @@ const LandingHero: React.FC<LandingHeroProps> = ({ onCreate }) => (
       <div className="flex gap-3">
         <button
           onClick={onCreate}
-          className="px-5 py-3 rounded-lg bg-gradient-to-r from-indigo-400 to-teal-400 hover:from-indigo-300 hover:to-teal-300 text-white font-semibold shadow-lg shadow-indigo-400/25 border border-white/10"
+          className="px-5 py-3 rounded-lg bg-linear-to-r from-indigo-400 to-teal-400 hover:from-indigo-300 hover:to-teal-300 text-white font-semibold shadow-lg shadow-indigo-400/25 border border-white/10"
         >
           ➕ Create New Tournament
         </button>

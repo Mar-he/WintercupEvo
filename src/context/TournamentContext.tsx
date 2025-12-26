@@ -6,11 +6,17 @@ import React, {
   ReactNode,
 } from "react";
 import { Tournament, Team, Group, Match, Sport } from "../models/types";
-import { dbService } from "../services/database";
 import {
-  calculateTeamDistribution,
-  getRandomGroupIndex,
-} from "../services/teamDistribution";
+  assignNextTeamServerFn,
+  bootstrapServerFn,
+  createTournamentServerFn,
+  deleteTournamentServerFn,
+  finishTournamentServerFn,
+  generateMatchesServerFn,
+  loadTournamentServerFn,
+  refreshTournamentsServerFn,
+  renameTournamentServerFn,
+} from "../server/tournamentFns";
 
 interface TournamentContextType {
   tournament: Tournament | null;
@@ -84,77 +90,70 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
   const [matches, setMatches] = useState<Match[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Initialize database on mount
+  // Bootstrap persistent state on mount via server functions
   useEffect(() => {
-    const initializeDB = async () => {
+    const bootstrap = async () => {
       try {
-        await dbService.initialize();
+        setIsLoading(true);
+        const result = await bootstrapServerFn();
 
-        // Load all tournaments
-        const allTournaments = await dbService.getAllTournaments();
-        setTournaments(allTournaments);
+        setTournaments(result.tournaments);
 
-        // Load latest tournament if exists
-        const latestTournament = await dbService.getLatestTournament();
-        if (latestTournament) {
-          setTournament(latestTournament);
-          const data = await loadTournamentData(latestTournament.id);
-          if (data) {
-            setTeams(data.teams);
-            setGroups(data.groups);
-            setMatches(data.matches);
-          }
+        if (result.active) {
+          setTournament(result.active.tournament);
+          setTeams(result.active.teams);
+          setGroups(result.active.groups);
+          setMatches(result.active.matches);
+        } else {
+          setTournament(null);
+          setTeams([]);
+          setGroups([]);
+          setMatches([]);
         }
 
-        setIsLoading(false);
+        setError(null);
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "Failed to initialize database"
+          err instanceof Error ? err.message : "Failed to bootstrap tournaments"
         );
+      } finally {
         setIsLoading(false);
       }
     };
 
-    initializeDB();
+    bootstrap();
   }, []);
-
-  const loadTournamentData = async (tournamentId: number) => {
-    const loadedTeams = await dbService.getTeamsByTournament(tournamentId);
-    const loadedGroups = await dbService.getGroupsByTournament(tournamentId);
-    const loadedMatches = await dbService.getMatchesByTournament(tournamentId);
-
-    return { teams: loadedTeams, groups: loadedGroups, matches: loadedMatches };
-  };
 
   const loadTournament = async (tournamentId: number) => {
     try {
       setIsLoading(true);
-      const tournamentData = await dbService.getTournament(tournamentId);
-      if (tournamentData) {
-        const data = await loadTournamentData(tournamentId);
-        setTournament(tournamentData);
-        setTeams(data.teams);
-        setGroups(data.groups);
-        setMatches(data.matches);
+      const data = await loadTournamentServerFn({ data: { tournamentId } });
+      if (!data) {
         setIsLoading(false);
-        return { tournament: tournamentData, ...data };
+        return null;
       }
-      setIsLoading(false);
-      return null;
+
+      setTournament(data.tournament);
+      setTeams(data.teams);
+      setGroups(data.groups);
+      setMatches(data.matches);
+      setError(null);
+      return data;
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to load tournament"
       );
-      setIsLoading(false);
       return null;
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const refreshTournaments = async () => {
     try {
-      const allTournaments = await dbService.getAllTournaments();
-      setTournaments(allTournaments);
+      const result = await refreshTournamentsServerFn();
+      setTournaments(result.tournaments);
+      setError(null);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to refresh tournaments"
@@ -167,16 +166,17 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
     name: string
   ): Promise<Tournament | null> => {
     try {
-      const updated = await dbService.renameTournament(tournamentId, name);
-      if (updated) {
-        setTournaments((prev) =>
-          prev.map((t) => (t.id === tournamentId ? updated : t))
-        );
+      const result = await renameTournamentServerFn({
+        data: { tournamentId, name },
+      });
+      if (result.tournament) {
+        setTournaments(result.tournaments);
         if (tournament && tournament.id === tournamentId) {
-          setTournament(updated);
+          setTournament(result.tournament);
         }
       }
-      return updated;
+      setError(null);
+      return result.tournament ?? null;
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to rename tournament"
@@ -187,8 +187,8 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
 
   const deleteTournament = async (tournamentId: number) => {
     try {
-      await dbService.deleteTournament(tournamentId);
-      await refreshTournaments();
+      const result = await deleteTournamentServerFn({ data: { tournamentId } });
+      setTournaments(result.tournaments);
 
       if (tournament && tournament.id === tournamentId) {
         setTournament(null);
@@ -196,6 +196,8 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
         setGroups([]);
         setMatches([]);
       }
+
+      setError(null);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to delete tournament"
@@ -207,9 +209,14 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
     if (!tournament) return;
 
     try {
-      await dbService.finishTournament(tournament.id);
-      setTournament({ ...tournament, isFinished: true });
-      await refreshTournaments();
+      const result = await finishTournamentServerFn({
+        data: { tournamentId: tournament.id },
+      });
+      if (result.tournament) {
+        setTournament(result.tournament);
+      }
+      setTournaments(result.tournaments);
+      setError(null);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to finish tournament"
@@ -225,44 +232,24 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
     sport: Sport
   ) => {
     try {
-      // Create tournament
-      const newTournament = await dbService.createTournament(
-        name,
-        totalTeams,
-        totalGroups,
-        sport
-      );
-      setTournament(newTournament);
+      const result = await createTournamentServerFn({
+        data: { name, totalTeams, totalGroups, teamNames, sport },
+      });
 
-      // Create teams
-      const newTeams = await Promise.all(
-        teamNames.map((teamName) =>
-          dbService.createTeam(newTournament.id, teamName)
-        )
-      );
-      setTeams(newTeams);
+      setTournament(result.tournament);
+      setTeams(result.teams);
+      setGroups(result.groups);
+      setMatches(result.matches);
+      setTournaments(result.tournaments);
+      setError(null);
 
-      // Create groups
-      const newGroups: Group[] = [];
-      for (let i = 0; i < totalGroups; i++) {
-        const group = await dbService.createGroup(
-          newTournament.id,
-          `Group ${String.fromCharCode(65 + i)}`
-        );
-        newGroups.push(group);
-      }
-      setGroups(newGroups);
-
-      setMatches([]);
-
-      // Refresh tournaments list
-      await refreshTournaments();
-
-      return newTournament;
+      return result.tournament;
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to create tournament"
       );
+      console.error(err);
+
       return null;
     }
   };
@@ -272,64 +259,38 @@ export const TournamentProvider: React.FC<TournamentProviderProps> = ({
   };
 
   const assignNextTeamToRandomGroup = async (): Promise<Team | null> => {
-    const unassignedTeams = getUnassignedTeams();
+    if (!tournament) return null;
 
-    if (unassignedTeams.length === 0 || !tournament) {
+    try {
+      const result = await assignNextTeamServerFn({
+        data: { tournamentId: tournament.id },
+      });
+      if (!result) return null;
+
+      setTeams(result.teams);
+      setGroups(result.groups);
+      setError(null);
+      return result.assigned;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to assign team");
       return null;
     }
-
-    // Calculate distribution and current counts
-    const distribution = calculateTeamDistribution(
-      tournament.totalTeams,
-      tournament.totalGroups
-    );
-    const currentCounts = groups.map(
-      (group) => teams.filter((team) => team.groupId === group.id).length
-    );
-
-    // Get random group index based on weighted distribution
-    const groupIndex = getRandomGroupIndex(distribution, currentCounts);
-    const selectedGroup = groups[groupIndex];
-
-    // Assign first unassigned team to selected group
-    const teamToAssign = unassignedTeams[0];
-    await dbService.assignTeamToGroup(teamToAssign.id, selectedGroup.id);
-
-    // Update local state
-    const updatedTeams = teams.map((team) =>
-      team.id === teamToAssign.id
-        ? { ...team, groupId: selectedGroup.id, assignedAt: new Date() }
-        : team
-    );
-    setTeams(updatedTeams);
-
-    // Update groups
-    const updatedGroups = groups.map((group) => ({
-      ...group,
-      teams: updatedTeams.filter((team) => team.groupId === group.id),
-    }));
-    setGroups(updatedGroups);
-
-    return updatedTeams.find((t) => t.id === teamToAssign.id) || null;
   };
 
   const generateMatches = async () => {
     if (!tournament) return;
 
-    const allMatches: Match[] = [];
-
-    for (const group of groups) {
-      const groupTeamIds = group.teams.map((team) => team.id);
-      if (groupTeamIds.length >= 2) {
-        const groupMatches = await dbService.generateRoundRobinMatches(
-          group.id,
-          groupTeamIds
-        );
-        allMatches.push(...groupMatches);
-      }
+    try {
+      const result = await generateMatchesServerFn({
+        data: { tournamentId: tournament.id },
+      });
+      setMatches(result.matches);
+      setError(null);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to generate matches"
+      );
     }
-
-    setMatches(allMatches);
   };
 
   return (

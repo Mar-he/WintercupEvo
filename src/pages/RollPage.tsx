@@ -164,7 +164,7 @@ const RollPage: React.FC = () => {
 
             {/* Last Assignment */}
             {lastAssignedTeam && lastAssignedGroup && !isRolling && (
-              <div className="mb-6 p-4 bg-gradient-to-r from-teal-300/25 to-emerald-300/25 border-2 border-emerald-200/60 rounded-xl animate-bounce-in">
+              <div className="mb-6 p-4 bg-linear-to-r from-teal-300/25 to-emerald-300/25 border-2 border-emerald-200/60 rounded-xl animate-bounce-in">
                 <p className="text-center text-white">
                   <span className="font-bold text-xl">{lastAssignedTeam}</span>
                   <br />
@@ -187,7 +187,7 @@ const RollPage: React.FC = () => {
                   ${
                     isRolling
                       ? "bg-gray-600 cursor-not-allowed text-gray-400"
-                      : "bg-gradient-to-r from-primary to-secondary hover:from-primary/80 hover:to-secondary/80 text-white hover:scale-105 hover:shadow-lg hover:shadow-primary/30 animate-pulse-glow"
+                      : "bg-linear-to-r from-primary to-secondary hover:from-primary/80 hover:to-secondary/80 text-white hover:scale-105 hover:shadow-lg hover:shadow-primary/30 animate-pulse-glow"
                   }
                 `}
               >
@@ -218,7 +218,7 @@ const RollPage: React.FC = () => {
             ) : (
               <button
                 onClick={handleFinish}
-                className="w-full py-5 rounded-xl font-bold text-xl bg-gradient-to-r from-secondary to-accent hover:from-secondary/80 hover:to-accent/80 text-white transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-secondary/30"
+                className="w-full py-5 rounded-xl font-bold text-xl bg-linear-to-r from-secondary to-accent hover:from-secondary/80 hover:to-accent/80 text-white transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-secondary/30"
               >
                 🏆 View Results →
               </button>
@@ -235,7 +235,7 @@ const RollPage: React.FC = () => {
               </div>
               <div className="w-full bg-white/10 rounded-full h-4 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-primary to-secondary h-4 rounded-full transition-all duration-700 ease-out"
+                  className="bg-linear-to-r from-primary to-secondary h-4 rounded-full transition-all duration-700 ease-out"
                   style={{
                     width: `${
                       ((tournament.totalTeams - unassignedTeams.length) /
@@ -254,7 +254,7 @@ const RollPage: React.FC = () => {
               Current Groups
             </h2>
 
-            <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+            <div className="space-y-4 max-h-150 overflow-y-auto pr-2">
               {groups.map((group, index) => {
                 const groupTeams = getGroupTeams(group.id);
                 const colors = [
@@ -272,7 +272,7 @@ const RollPage: React.FC = () => {
                 return (
                   <div
                     key={group.id}
-                    className={`bg-gradient-to-r ${colorClass} border-2 rounded-xl p-4 transition-all duration-300`}
+                    className={`bg-linear-to-r ${colorClass} border-2 rounded-xl p-4 transition-all duration-300`}
                   >
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="font-bold text-lg text-white flex items-center gap-2">
@@ -332,7 +332,7 @@ const RollPage: React.FC = () => {
                 <span
                   key={team.id}
                   className={`
-                    px-4 py-2 bg-gradient-to-r from-primary/15 to-secondary/15 
+                    px-4 py-2 bg-linear-to-r from-primary/15 to-secondary/15 
                     border-2 border-primary/30 rounded-xl text-white
                     transition-all duration-300
                     ${index === 0 ? "ring-2 ring-accent/50 animate-pulse" : ""}

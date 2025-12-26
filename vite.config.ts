@@ -7,12 +7,12 @@ export default defineConfig({
   plugins: [
     tanstackStart({
       spa: {
-        enabled: true,
+        enabled: false,
       },
     }),
     react(),
   ],
-  base: './',
+  base: '/',
   build: {
     outDir: 'dist',
     emptyOutDir: true,

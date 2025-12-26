@@ -1,3 +1,4 @@
+import type { Pool, ResultSetHeader, RowDataPacket } from 'mysql2/promise'
 import {
   Tournament,
   Team,
@@ -6,129 +7,113 @@ import {
   Sport,
   SportRules,
   createDefaultRules,
-} from '../models/types';
-
-// Check if we're in a browser environment
-const isBrowser = typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
-
-// SQLite implementation (for Electron)
-let Database: any;
-let path: any;
-
-if (!isBrowser) {
-  try {
-    Database = require('better-sqlite3');
-    path = require('path');
-  } catch (e) {
-    // Module not available in browser
-  }
-}
+} from '../models/types'
 
 class DatabaseService {
-  private db: any = null;
-  private isIndexedDB: boolean = isBrowser;
+  private pool: Pool | null = null
 
-  async initialize(dbPath?: string): Promise<void> {
-    if (this.isIndexedDB) {
-      // Use IndexedDB for browser
-      const { indexedDBService } = await import('./indexedDBService');
-      this.db = indexedDBService;
-      await this.db.initialize();
-    } else {
-      // Use SQLite for Electron
-      const defaultPath = path.join(process.cwd(), 'tournament.db');
-      this.db = new Database(dbPath || defaultPath);
-      this.createTables();
-    }
+  async initialize(): Promise<void> {
+    if (this.pool) return
+
+    const mysql = await import('mysql2/promise')
+
+    const {
+      MYSQL_HOST = 'localhost',
+      MYSQL_PORT = '3306',
+      MYSQL_USER = 'wintercup',
+      MYSQL_PASSWORD = 'wintercup',
+      MYSQL_DATABASE = 'wintercup',
+    } = process.env
+
+    this.pool = mysql.createPool({
+      host: MYSQL_HOST,
+      port: Number(MYSQL_PORT),
+      user: MYSQL_USER,
+      password: MYSQL_PASSWORD,
+      database: MYSQL_DATABASE,
+      waitForConnections: true,
+      connectionLimit: 10,
+      queueLimit: 0,
+      timezone: 'Z',
+    })
+
+    await this.ensureSchema()
   }
 
-  private createTables() {
-    if (this.isIndexedDB || !this.db) return; // IndexedDB creates tables in initialize
+  private async ensureSchema() {
+    if (!this.pool) throw new Error('Database pool not initialized')
 
-    this.db.exec(`
+    await this.pool.execute(`
       CREATE TABLE IF NOT EXISTS tournaments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        sport TEXT NOT NULL,
-        rules TEXT,
-        totalTeams INTEGER NOT NULL,
-        totalGroups INTEGER NOT NULL,
-        isFinished INTEGER DEFAULT 0,
-        createdAt TEXT NOT NULL,
-        updatedAt TEXT NOT NULL
-      );
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        sport VARCHAR(50) NOT NULL,
+        rules JSON NULL,
+        totalTeams INT NOT NULL,
+        totalGroups INT NOT NULL,
+        isFinished BOOLEAN DEFAULT FALSE,
+        createdAt DATETIME NOT NULL,
+        updatedAt DATETIME NOT NULL
+      ) ENGINE=InnoDB;
+    `)
 
+    await this.pool.execute(`
+      CREATE TABLE IF NOT EXISTS \`groups\` (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        tournamentId INT NOT NULL,
+        name VARCHAR(255) NOT NULL,
+        CONSTRAINT fk_groups_tournament FOREIGN KEY (tournamentId) REFERENCES tournaments(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB;
+    `)
+
+    await this.pool.execute(`
       CREATE TABLE IF NOT EXISTS teams (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        tournamentId INTEGER NOT NULL,
-        name TEXT NOT NULL,
-        groupId INTEGER,
-        assignedAt TEXT,
-        FOREIGN KEY (tournamentId) REFERENCES tournaments(id) ON DELETE CASCADE,
-        FOREIGN KEY (groupId) REFERENCES groups(id) ON DELETE SET NULL
-      );
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        tournamentId INT NOT NULL,
+        name VARCHAR(255) NOT NULL,
+        groupId INT NULL,
+        assignedAt DATETIME NULL,
+        CONSTRAINT fk_teams_tournament FOREIGN KEY (tournamentId) REFERENCES tournaments(id) ON DELETE CASCADE,
+        CONSTRAINT fk_teams_group FOREIGN KEY (groupId) REFERENCES \`groups\`(id) ON DELETE SET NULL
+      ) ENGINE=InnoDB;
+    `)
 
-      CREATE TABLE IF NOT EXISTS groups (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        tournamentId INTEGER NOT NULL,
-        name TEXT NOT NULL,
-        FOREIGN KEY (tournamentId) REFERENCES tournaments(id) ON DELETE CASCADE
-      );
-
+    await this.pool.execute(`
       CREATE TABLE IF NOT EXISTS matches (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        groupId INTEGER NOT NULL,
-        team1Id INTEGER NOT NULL,
-        team2Id INTEGER NOT NULL,
-        status TEXT DEFAULT 'pending',
-        FOREIGN KEY (groupId) REFERENCES groups(id) ON DELETE CASCADE,
-        FOREIGN KEY (team1Id) REFERENCES teams(id) ON DELETE CASCADE,
-        FOREIGN KEY (team2Id) REFERENCES teams(id) ON DELETE CASCADE
-      );
-    `);
-
-    this.ensureTournamentColumns();
-  }
-
-  private ensureTournamentColumns() {
-    if (!this.db) return;
-
-    const columns = this.db.prepare("PRAGMA table_info(tournaments)").all();
-    const columnNames = columns.map((col: any) => col.name);
-
-    const addColumn = (definition: string, name: string) => {
-      if (!columnNames.includes(name)) {
-        this.db.prepare(`ALTER TABLE tournaments ADD COLUMN ${definition}`).run();
-      }
-    };
-
-    addColumn("sport TEXT DEFAULT 'Volleyball'", "sport");
-    addColumn("rules TEXT", "rules");
-    addColumn("isFinished INTEGER DEFAULT 0", "isFinished");
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        groupId INT NOT NULL,
+        team1Id INT NOT NULL,
+        team2Id INT NOT NULL,
+        status VARCHAR(20) DEFAULT 'pending',
+        CONSTRAINT fk_matches_group FOREIGN KEY (groupId) REFERENCES \`groups\`(id) ON DELETE CASCADE,
+        CONSTRAINT fk_matches_team1 FOREIGN KEY (team1Id) REFERENCES teams(id) ON DELETE CASCADE,
+        CONSTRAINT fk_matches_team2 FOREIGN KEY (team2Id) REFERENCES teams(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB;
+    `)
   }
 
   private parseRules(rawRules: unknown, sport: Sport): SportRules {
-    if (!rawRules) return createDefaultRules(sport);
+    if (!rawRules) return createDefaultRules(sport)
 
     if (typeof rawRules === 'string') {
       try {
-        const parsed = JSON.parse(rawRules);
-        return { ...createDefaultRules(sport), ...parsed, sport } as SportRules;
+        const parsed = JSON.parse(rawRules)
+        return { ...createDefaultRules(sport), ...parsed, sport } as SportRules
       } catch {
-        return createDefaultRules(sport);
+        return createDefaultRules(sport)
       }
     }
 
     if (typeof rawRules === 'object') {
-      return { ...createDefaultRules(sport), ...(rawRules as Record<string, unknown>), sport } as SportRules;
+      return { ...createDefaultRules(sport), ...(rawRules as Record<string, unknown>), sport } as SportRules
     }
 
-    return createDefaultRules(sport);
+    return createDefaultRules(sport)
   }
 
   private normalizeTournament(row: any): Tournament {
-    const sport: Sport = (row?.sport as Sport) || 'Volleyball';
-    const rules = this.parseRules(row?.rules, sport);
+    const sport: Sport = (row?.sport as Sport) || 'Volleyball'
+    const rules = this.parseRules(row?.rules, sport)
 
     return {
       id: row.id,
@@ -140,7 +125,19 @@ class DatabaseService {
       isFinished: Boolean(row.isFinished),
       createdAt: new Date(row.createdAt),
       updatedAt: new Date(row.updatedAt),
-    };
+    }
+  }
+
+  private async queryRows<T extends RowDataPacket[]>(sql: string, params: unknown[] = []) {
+    if (!this.pool) throw new Error('Database pool not initialized')
+    const [rows] = await this.pool.execute<T>(sql, params)
+    return rows
+  }
+
+  private async execute(sql: string, params: unknown[] = []) {
+    if (!this.pool) throw new Error('Database pool not initialized')
+    const [result] = await this.pool.execute<ResultSetHeader>(sql, params)
+    return result
   }
 
   // Tournament operations
@@ -149,22 +146,18 @@ class DatabaseService {
     totalTeams: number,
     totalGroups: number,
     sport: Sport,
-    rules: SportRules = createDefaultRules(sport)
+    rules: SportRules = createDefaultRules(sport),
   ): Promise<Tournament> {
-    if (!this.db) throw new Error('Database not initialized');
+    const now = new Date()
 
-    if (this.isIndexedDB) {
-      return this.db.createTournament(name, totalTeams, totalGroups, sport, rules);
-    }
-
-    const now = new Date().toISOString();
-    const result = this.db.prepare(`
-      INSERT INTO tournaments (name, sport, rules, totalTeams, totalGroups, isFinished, createdAt, updatedAt)
-      VALUES (?, ?, ?, ?, ?, 0, ?, ?)
-    `).run(name, sport, JSON.stringify(rules), totalTeams, totalGroups, now, now);
+    const result = await this.execute(
+      `INSERT INTO tournaments (name, sport, rules, totalTeams, totalGroups, isFinished, createdAt, updatedAt)
+       VALUES (?, ?, ?, ?, ?, 0, ?, ?)`,
+      [name, sport, JSON.stringify(rules), totalTeams, totalGroups, now, now],
+    )
 
     return this.normalizeTournament({
-      id: result.lastInsertRowid as number,
+      id: result.insertId,
       name,
       sport,
       rules: JSON.stringify(rules),
@@ -173,243 +166,167 @@ class DatabaseService {
       isFinished: 0,
       createdAt: now,
       updatedAt: now,
-    });
+    })
   }
 
   async getTournament(id: number): Promise<Tournament | null> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.getTournament(id);
-    }
-
-    const row = this.db.prepare('SELECT * FROM tournaments WHERE id = ?').get(id) as any;
-    if (!row) return null;
-
-    return this.normalizeTournament(row);
+    const rows = await this.queryRows<RowDataPacket[]>(`SELECT * FROM tournaments WHERE id = ?`, [id])
+    if (!rows[0]) return null
+    return this.normalizeTournament(rows[0])
   }
 
   async getLatestTournament(): Promise<Tournament | null> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.getLatestTournament();
-    }
-
-    const row = this.db.prepare('SELECT * FROM tournaments ORDER BY id DESC LIMIT 1').get() as any;
-    if (!row) return null;
-
-    return this.normalizeTournament(row);
+    const rows = await this.queryRows<RowDataPacket[]>(`SELECT * FROM tournaments ORDER BY id DESC LIMIT 1`)
+    if (!rows[0]) return null
+    return this.normalizeTournament(rows[0])
   }
 
   async getAllTournaments(): Promise<Tournament[]> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.getAllTournaments();
-    }
-
-    const rows = this.db.prepare('SELECT * FROM tournaments ORDER BY createdAt DESC').all() as any[];
-    return rows.map(row => this.normalizeTournament(row));
+    const rows = await this.queryRows<RowDataPacket[]>(`SELECT * FROM tournaments ORDER BY createdAt DESC`)
+    return rows.map((row) => this.normalizeTournament(row))
   }
 
   async finishTournament(tournamentId: number): Promise<void> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.finishTournament(tournamentId);
-    }
-
-    const now = new Date().toISOString();
-    this.db.prepare(`
-      UPDATE tournaments SET isFinished = 1, updatedAt = ? WHERE id = ?
-    `).run(now, tournamentId);
+    const now = new Date()
+    await this.execute(`UPDATE tournaments SET isFinished = 1, updatedAt = ? WHERE id = ?`, [now, tournamentId])
   }
 
   async renameTournament(tournamentId: number, name: string): Promise<Tournament | null> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.renameTournament(tournamentId, name);
-    }
-
-    const now = new Date().toISOString();
-    this.db.prepare(`
-      UPDATE tournaments SET name = ?, updatedAt = ? WHERE id = ?
-    `).run(name, now, tournamentId);
-
-    return this.getTournament(tournamentId);
+    const now = new Date()
+    await this.execute(`UPDATE tournaments SET name = ?, updatedAt = ? WHERE id = ?`, [name, now, tournamentId])
+    return this.getTournament(tournamentId)
   }
 
   async deleteTournament(tournamentId: number): Promise<void> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.deleteTournament(tournamentId);
-    }
-
-    this.db.prepare('DELETE FROM tournaments WHERE id = ?').run(tournamentId);
+    await this.execute(`DELETE FROM tournaments WHERE id = ?`, [tournamentId])
   }
 
   // Team operations
   async createTeam(tournamentId: number, name: string): Promise<Team> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.createTeam(tournamentId, name);
-    }
-
-    const result = this.db.prepare(`
-      INSERT INTO teams (tournamentId, name, groupId, assignedAt)
-      VALUES (?, ?, NULL, NULL)
-    `).run(tournamentId, name);
+    const result = await this.execute(
+      `INSERT INTO teams (tournamentId, name, groupId, assignedAt) VALUES (?, ?, NULL, NULL)`,
+      [tournamentId, name],
+    )
 
     return {
-      id: result.lastInsertRowid as number,
+      id: result.insertId,
       tournamentId,
       name,
       groupId: null,
       assignedAt: null,
-    };
+    }
   }
 
   async getTeamsByTournament(tournamentId: number): Promise<Team[]> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.getTeamsByTournament(tournamentId);
-    }
-
-    const rows = this.db.prepare('SELECT * FROM teams WHERE tournamentId = ?').all(tournamentId) as any[];
-
-    return rows.map(row => ({
-      ...row,
+    const rows = await this.queryRows<RowDataPacket[]>(`SELECT * FROM teams WHERE tournamentId = ?`, [tournamentId])
+    return rows.map((row: any) => ({
+      id: row.id,
+      tournamentId: row.tournamentId,
+      name: row.name,
+      groupId: row.groupId ?? null,
       assignedAt: row.assignedAt ? new Date(row.assignedAt) : null,
-    }));
+    }))
   }
 
   async assignTeamToGroup(teamId: number, groupId: number): Promise<void> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.assignTeamToGroup(teamId, groupId);
-    }
-
-    const now = new Date().toISOString();
-    this.db.prepare(`
-      UPDATE teams SET groupId = ?, assignedAt = ? WHERE id = ?
-    `).run(groupId, now, teamId);
+    const now = new Date()
+    await this.execute(`UPDATE teams SET groupId = ?, assignedAt = ? WHERE id = ?`, [groupId, now, teamId])
   }
 
   // Group operations
   async createGroup(tournamentId: number, name: string): Promise<Group> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.createGroup(tournamentId, name);
-    }
-
-    const result = this.db.prepare(`
-      INSERT INTO groups (tournamentId, name)
-      VALUES (?, ?)
-    `).run(tournamentId, name);
+    const result = await this.execute(
+      `INSERT INTO \`groups\` (tournamentId, name) VALUES (?, ?)`,
+      [tournamentId, name],
+    )
 
     return {
-      id: result.lastInsertRowid as number,
+      id: result.insertId,
       tournamentId,
       name,
       teams: [],
-    };
+    }
   }
 
   async getGroupsByTournament(tournamentId: number): Promise<Group[]> {
-    if (!this.db) throw new Error('Database not initialized');
+    const groups = await this.queryRows<RowDataPacket[]>(
+      `SELECT id, tournamentId, name FROM \`groups\` WHERE tournamentId = ?`,
+      [tournamentId],
+    )
+    const teams = await this.getTeamsByTournament(tournamentId)
 
-    if (this.isIndexedDB) {
-      return this.db.getGroupsByTournament(tournamentId);
-    }
-
-    const groups = this.db.prepare('SELECT * FROM groups WHERE tournamentId = ?').all(tournamentId) as any[];
-    const teams = await this.getTeamsByTournament(tournamentId);
-
-    return groups.map(group => ({
-      ...group,
-      teams: teams.filter(team => team.groupId === group.id),
-    }));
+    return groups.map((group: any) => ({
+      id: group.id,
+      tournamentId: group.tournamentId,
+      name: group.name,
+      teams: teams.filter((team) => team.groupId === group.id),
+    }))
   }
 
   // Match operations
   async createMatch(groupId: number, team1Id: number, team2Id: number): Promise<Match> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.createMatch(groupId, team1Id, team2Id);
-    }
-
-    const result = this.db.prepare(`
-      INSERT INTO matches (groupId, team1Id, team2Id, status)
-      VALUES (?, ?, ?, 'pending')
-    `).run(groupId, team1Id, team2Id);
+    const result = await this.execute(
+      `INSERT INTO matches (groupId, team1Id, team2Id, status) VALUES (?, ?, ?, 'pending')`,
+      [groupId, team1Id, team2Id],
+    )
 
     return {
-      id: result.lastInsertRowid as number,
+      id: result.insertId,
       groupId,
       team1Id,
       team2Id,
       status: 'pending',
-    };
+    }
   }
 
   async getMatchesByGroup(groupId: number): Promise<Match[]> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.getMatchesByGroup(groupId);
-    }
-
-    return this.db.prepare('SELECT * FROM matches WHERE groupId = ?').all(groupId) as Match[];
+    const rows = await this.queryRows<RowDataPacket[]>(`SELECT * FROM matches WHERE groupId = ?`, [groupId])
+    return rows.map((row: any) => ({
+      id: row.id,
+      groupId: row.groupId,
+      team1Id: row.team1Id,
+      team2Id: row.team2Id,
+      status: row.status,
+    }))
   }
 
   async getMatchesByTournament(tournamentId: number): Promise<Match[]> {
-    if (!this.db) throw new Error('Database not initialized');
+    const rows = await this.queryRows<RowDataPacket[]>(
+      `SELECT m.* FROM matches m
+       INNER JOIN \`groups\` g ON m.groupId = g.id
+       WHERE g.tournamentId = ?`,
+      [tournamentId],
+    )
 
-    if (this.isIndexedDB) {
-      return this.db.getMatchesByTournament(tournamentId);
-    }
-
-    return this.db.prepare(`
-      SELECT m.* FROM matches m
-      INNER JOIN groups g ON m.groupId = g.id
-      WHERE g.tournamentId = ?
-    `).all(tournamentId) as Match[];
+    return rows.map((row: any) => ({
+      id: row.id,
+      groupId: row.groupId,
+      team1Id: row.team1Id,
+      team2Id: row.team2Id,
+      status: row.status,
+    }))
   }
 
   // Generate round-robin matches for a group
   async generateRoundRobinMatches(groupId: number, teamIds: number[]): Promise<Match[]> {
-    if (!this.db) throw new Error('Database not initialized');
-
-    if (this.isIndexedDB) {
-      return this.db.generateRoundRobinMatches(groupId, teamIds);
-    }
-
-    const matches: Match[] = [];
+    const matches: Match[] = []
 
     for (let i = 0; i < teamIds.length; i++) {
       for (let j = i + 1; j < teamIds.length; j++) {
-        const match = await this.createMatch(groupId, teamIds[i], teamIds[j]);
-        matches.push(match);
+        const match = await this.createMatch(groupId, teamIds[i], teamIds[j])
+        matches.push(match)
       }
     }
 
-    return matches;
+    return matches
   }
 
-  close() {
-    if (this.db) {
-      this.db.close();
-      this.db = null;
+  async close() {
+    if (this.pool) {
+      await this.pool.end()
+      this.pool = null
     }
   }
 }
 
-export const dbService = new DatabaseService();
+export const dbService = new DatabaseService()

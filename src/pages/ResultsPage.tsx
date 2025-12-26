@@ -170,7 +170,7 @@ const ResultsPage: React.FC = () => {
             onClick={() => setViewMode("card")}
             className={`px-6 py-3 rounded-lg font-semibold transition-all ${
               viewMode === "card"
-                ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg"
+                ? "bg-linear-to-r from-primary to-secondary text-white shadow-lg"
                 : "text-white/70 hover:text-white hover:bg-white/10"
             }`}
           >
@@ -180,7 +180,7 @@ const ResultsPage: React.FC = () => {
             onClick={() => setViewMode("table")}
             className={`px-6 py-3 rounded-lg font-semibold transition-all ${
               viewMode === "table"
-                ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg"
+                ? "bg-linear-to-r from-primary to-secondary text-white shadow-lg"
                 : "text-white/70 hover:text-white hover:bg-white/10"
             }`}
           >
@@ -190,7 +190,7 @@ const ResultsPage: React.FC = () => {
             onClick={() => setViewMode("bracket")}
             className={`px-6 py-3 rounded-lg font-semibold transition-all ${
               viewMode === "bracket"
-                ? "bg-gradient-to-r from-primary to-secondary text-white shadow-lg"
+                ? "bg-linear-to-r from-primary to-secondary text-white shadow-lg"
                 : "text-white/70 hover:text-white hover:bg-white/10"
             }`}
           >
@@ -212,7 +212,7 @@ const ResultsPage: React.FC = () => {
                   className="bg-white rounded-2xl shadow-xl overflow-hidden"
                 >
                   {/* Group Header */}
-                  <div className={`bg-gradient-to-r ${colors.bg} px-6 py-4`}>
+                  <div className={`bg-linear-to-r ${colors.bg} px-6 py-4`}>
                     <h2 className="text-2xl font-bold text-white flex items-center gap-3">
                       <span className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
                         {String.fromCharCode(65 + groupIndex)}
@@ -308,7 +308,7 @@ const ResultsPage: React.FC = () => {
                   className="border-b-4 border-gray-100 last:border-b-0"
                 >
                   <div
-                    className={`bg-gradient-to-r ${colors.bg} text-white px-6 py-4`}
+                    className={`bg-linear-to-r ${colors.bg} text-white px-6 py-4`}
                   >
                     <h2 className="text-xl font-bold flex items-center gap-3">
                       <span className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center text-sm">
@@ -437,7 +437,7 @@ const ResultsPage: React.FC = () => {
                   className="bg-white rounded-2xl shadow-xl overflow-hidden"
                 >
                   {/* Header */}
-                  <div className={`bg-gradient-to-r ${colors.bg} px-6 py-4`}>
+                  <div className={`bg-linear-to-r ${colors.bg} px-6 py-4`}>
                     <h2 className="text-2xl font-bold text-white flex items-center gap-3">
                       <span className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
                         {String.fromCharCode(65 + groupIndex)}
@@ -456,7 +456,7 @@ const ResultsPage: React.FC = () => {
                         {groupTeams.map((team, idx) => (
                           <div
                             key={team.id}
-                            className={`px-5 py-3 bg-gradient-to-r ${colors.bg} text-white rounded-xl font-medium shadow-lg flex items-center gap-2`}
+                            className={`px-5 py-3 bg-linear-to-r ${colors.bg} text-white rounded-xl font-medium shadow-lg flex items-center gap-2`}
                           >
                             <span className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center text-xs">
                               {idx + 1}
@@ -486,7 +486,7 @@ const ResultsPage: React.FC = () => {
                               </div>
                               <div className="flex-1 flex items-center gap-4">
                                 <div
-                                  className={`flex-1 px-5 py-4 bg-gradient-to-r ${colors.bg} text-white rounded-xl text-center font-semibold shadow-md`}
+                                  className={`flex-1 px-5 py-4 bg-linear-to-r ${colors.bg} text-white rounded-xl text-center font-semibold shadow-md`}
                                 >
                                   {team1?.name}
                                 </div>
@@ -495,7 +495,7 @@ const ResultsPage: React.FC = () => {
                                     VS
                                   </div>
                                 </div>
-                                <div className="flex-1 px-5 py-4 bg-gradient-to-r from-gray-600 to-gray-700 text-white rounded-xl text-center font-semibold shadow-md">
+                                <div className="flex-1 px-5 py-4 bg-linear-to-r from-gray-600 to-gray-700 text-white rounded-xl text-center font-semibold shadow-md">
                                   {team2?.name}
                                 </div>
                               </div>
