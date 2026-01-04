@@ -17,14 +17,15 @@ RUN npm install
 # Build the app
 COPY . .
 RUN npm run build
+RUN ls
 
 FROM node:24-alpine AS runner
 WORKDIR /app
 
 
-# Copy built assets only
-COPY --from=builder /app/dist ./dist
+# Copy Nitro output (contains server + public assets + bundled runtime deps)
+COPY --from=builder /app/.output ./.output
 
-EXPOSE 4173
-CMD ["node", "dist/server.js"]
+EXPOSE 3000
+CMD ["node", ".output/server/index.mjs"]
 
