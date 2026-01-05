@@ -1,0 +1,147 @@
+@page "/matches"
+@inject MatchService MatchService
+@inject TournamentService TournamentService
+
+<PageTitle>Matches - TournamentEvo</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">Matches</MudText>
+
+<MudPaper Elevation="2" Class="pa-4 mb-4">
+    <MudStack Row="true" Spacing="4">
+        <MudSelect T="int?" @bind-Value="_selectedSportId" Label="Sport" Style="min-width: 150px;">
+            <MudSelectItem T="int?" Value="null">All Sports</MudSelectItem>
+            @foreach (var sport in _sports)
+            {
+                <MudSelectItem T="int?" Value="@sport.Id">@sport.Name</MudSelectItem>
+            }
+        </MudSelect>
+    </MudStack>
+</MudPaper>
+
+<MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true">
+    <MudTabPanel Text="Upcoming" Icon="@Icons.Material.Filled.Schedule">
+        <MudPaper Elevation="0" Class="pa-4">
+            @if (_loadingUpcoming)
+            {
+                <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+            }
+            else if (!_upcomingMatches.Any())
+            {
+                <MudAlert Severity="Severity.Info">No upcoming matches scheduled.</MudAlert>
+            }
+            else
+            {
+                <MudTable Items="@_upcomingMatches" Dense="true" Hover="true">
+                    <HeaderContent>
+                        <MudTh>Tournament</MudTh>
+                        <MudTh>Match</MudTh>
+                        <MudTh>Date</MudTh>
+                        <MudTh>Venue</MudTh>
+                        <MudTh>Status</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Tournament">
+                            <MudLink Href="@($"/tournaments/{context.TournamentId}")">@context.Tournament.Name</MudLink>
+                        </MudTd>
+                        <MudTd DataLabel="Match">
+                            @(context.HomeTeam?.Name ?? "TBD") vs @(context.AwayTeam?.Name ?? "TBD")
+                        </MudTd>
+                        <MudTd DataLabel="Date">@context.ScheduledAt?.ToString("MMM d, yyyy HH:mm")</MudTd>
+                        <MudTd DataLabel="Venue">@(context.Venue ?? "TBD")</MudTd>
+                        <MudTd DataLabel="Status">
+                            <MudChip T="string" Size="Size.Small" Color="@GetStatusColor(context.Status)">@context.Status</MudChip>
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+        </MudPaper>
+    </MudTabPanel>
+    
+    <MudTabPanel Text="Recent Results" Icon="@Icons.Material.Filled.History">
+        <MudPaper Elevation="0" Class="pa-4">
+            @if (_loadingRecent)
+            {
+                <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+            }
+            else if (!_recentMatches.Any())
+            {
+                <MudAlert Severity="Severity.Info">No recent match results.</MudAlert>
+            }
+            else
+            {
+                <MudTable Items="@_recentMatches" Dense="true" Hover="true">
+                    <HeaderContent>
+                        <MudTh>Tournament</MudTh>
+                        <MudTh>Match</MudTh>
+                        <MudTh>Score</MudTh>
+                        <MudTh>Winner</MudTh>
+                        <MudTh>Completed</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Tournament">
+                            <MudLink Href="@($"/tournaments/{context.TournamentId}")">@context.Tournament.Name</MudLink>
+                        </MudTd>
+                        <MudTd DataLabel="Match">
+                            @(context.HomeTeam?.Name ?? "TBD") vs @(context.AwayTeam?.Name ?? "TBD")
+                        </MudTd>
+                        <MudTd DataLabel="Score">
+                            <MudText Typo="Typo.body2" Style="font-weight: bold">
+                                @context.HomeScore - @context.AwayScore
+                            </MudText>
+                            @if (!string.IsNullOrEmpty(context.SetScores))
+                            {
+                                <MudText Typo="Typo.caption">(@context.SetScores)</MudText>
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="Winner">
+                            <MudChip T="string" Size="Size.Small" Color="Color.Success">@context.WinnerTeam?.Name</MudChip>
+                        </MudTd>
+                        <MudTd DataLabel="Completed">@context.CompletedAt?.ToString("MMM d, yyyy")</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            }
+        </MudPaper>
+    </MudTabPanel>
+</MudTabs>
+
+@code {
+    private List<Match> _upcomingMatches = new();
+    private List<Match> _recentMatches = new();
+    private List<Sport> _sports = new();
+    private bool _loadingUpcoming = true;
+    private bool _loadingRecent = true;
+    private int? _selectedSportId;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        _sports = await TournamentService.GetAllSportsAsync();
+        await LoadMatches();
+    }
+    
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadMatches();
+    }
+    
+    private async Task LoadMatches()
+    {
+        _loadingUpcoming = true;
+        _loadingRecent = true;
+        
+        _upcomingMatches = await MatchService.GetUpcomingMatchesAsync(_selectedSportId, 20);
+        _loadingUpcoming = false;
+        
+        _recentMatches = await MatchService.GetRecentResultsAsync(_selectedSportId, 20);
+        _loadingRecent = false;
+    }
+    
+    private Color GetStatusColor(MatchStatus status) => status switch
+    {
+        MatchStatus.Scheduled => Color.Default,
+        MatchStatus.InProgress => Color.Warning,
+        MatchStatus.Completed => Color.Success,
+        MatchStatus.Postponed => Color.Info,
+        MatchStatus.Cancelled => Color.Error,
+        _ => Color.Default
+    };
+}

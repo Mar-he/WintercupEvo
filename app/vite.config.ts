@@ -3,17 +3,18 @@ import react from '@vitejs/plugin-react';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import path from 'path';
 import { nitro } from 'nitro/vite'
-
+import viteReact from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [
-    tanstackStart({
-      spa: {
-        enabled: false,
-      },
-    }),
+
     nitro(),
-    react(),
+    tanstackStart({
+      // spa: {
+      //   enabled: false,
+      // },
+    }),
+    viteReact(),
   ],
   base: '/',
   build: {
@@ -27,14 +28,5 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-  },
-  test: {
-    environment: 'jsdom',
-    globals: true,
-    setupFiles: './src/setupTests.ts',
-    coverage: {
-      reporter: ['text', 'html'],
-      exclude: ['src/routeTree.gen.ts'],
-    },
   },
 });

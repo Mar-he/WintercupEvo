@@ -1,0 +1,314 @@
+@page "/tournaments/create"
+@inject TournamentService TournamentService
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
+
+<PageTitle>Create Tournament - TournamentEvo</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">Create New Tournament</MudText>
+
+<MudStepper @ref="_stepper" 
+            @bind-ActiveIndex="_activeIndex"
+            NonLinear="false" 
+            Class="mud-width-full">
+    
+    @* Step 1: Tournament Details *@
+    <MudStep Title="Tournament Details">
+        <ChildContent>
+            <MudPaper Elevation="0" Class="pa-4">
+                <MudGrid>
+                    <MudItem xs="12" md="6">
+                        <MudTextField @bind-Value="_name" 
+                                      Label="Tournament Name" 
+                                      Required="true"
+                                      Variant="Variant.Outlined" />
+                    </MudItem>
+                    
+                    <MudItem xs="12" md="6">
+                        <MudSelect T="int" @bind-Value="_sportId" 
+                                   Label="Sport" 
+                                   Required="true"
+                                   Variant="Variant.Outlined">
+                            @foreach (var sport in _sports)
+                            {
+                                <MudSelectItem Value="@sport.Id">@sport.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    
+                    <MudItem xs="12" md="6">
+                        <MudDatePicker @bind-Date="_startDate" 
+                                       Label="Start Date" 
+                                       Variant="Variant.Outlined" />
+                    </MudItem>
+                    
+                    <MudItem xs="12" md="6">
+                        <MudTextField @bind-Value="_location" 
+                                      Label="Location" 
+                                      Variant="Variant.Outlined" />
+                    </MudItem>
+                    
+                    <MudItem xs="12">
+                        <MudTextField @bind-Value="_description" 
+                                      Label="Description" 
+                                      Variant="Variant.Outlined"
+                                      Lines="2" />
+                    </MudItem>
+
+                    <MudItem xs="12">
+                        <MudAlert Severity="Severity.Info" Class="mt-2">
+                            @if (_sportId > 0)
+                            {
+                                var sport = _sports.FirstOrDefault(s => s.Id == _sportId);
+                                var groupCount = sport?.Type == SportType.Volleyball ? 4 : 2;
+                                <span>@sport?.Name will have <strong>@groupCount groups</strong> (A@(groupCount >= 2 ? ", B" : "")@(groupCount >= 3 ? ", C" : "")@(groupCount >= 4 ? ", D" : ""))</span>
+                            }
+                            else
+                            {
+                                <span>Select a sport to see group configuration</span>
+                            }
+                        </MudAlert>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </ChildContent>
+    </MudStep>
+    
+    @* Step 2: Team Names *@
+    <MudStep Title="Team Names">
+        <ChildContent>
+            <MudPaper Elevation="0" Class="pa-4">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+                    <MudNumericField @bind-Value="_numberOfTeams" 
+                                     Label="Number of Teams" 
+                                     Min="4" 
+                                     Max="32"
+                                     Variant="Variant.Outlined"
+                                     Style="max-width: 200px;" />
+                    <MudButton Variant="Variant.Outlined" 
+                               Color="Color.Primary"
+                               OnClick="UpdateTeamCount"
+                               Class="ml-4">
+                        Update Team Count
+                    </MudButton>
+                </MudStack>
+                
+                <MudDivider Class="my-4" />
+                
+                <MudText Typo="Typo.subtitle1" Class="mb-4">Enter team names:</MudText>
+                
+                <MudGrid>
+                    @for (int i = 0; i < _teamNames.Count; i++)
+                    {
+                        var index = i;
+                        <MudItem xs="12" sm="6" md="4" lg="3">
+                            <MudTextField @bind-Value="_teamNames[index]" 
+                                          Label="@($"Team {index + 1}")"
+                                          Variant="Variant.Outlined"
+                                          Margin="Margin.Dense" />
+                        </MudItem>
+                    }
+                </MudGrid>
+            </MudPaper>
+        </ChildContent>
+    </MudStep>
+    
+    @* Step 3: Confirmation *@
+    <MudStep Title="Review">
+        <ChildContent>
+            <MudPaper Elevation="0" Class="pa-4">
+                <MudText Typo="Typo.h6" Class="mb-4">Review Tournament Setup</MudText>
+                
+                <MudSimpleTable Hover="true" Bordered="true" Class="mb-4">
+                    <tbody>
+                        <tr>
+                            <td><strong>Name</strong></td>
+                            <td>@_name</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sport</strong></td>
+                            <td>@(_sports.FirstOrDefault(s => s.Id == _sportId)?.Name ?? "Not selected")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Groups</strong></td>
+                            <td>
+                                @{
+                                    var selectedSport = _sports.FirstOrDefault(s => s.Id == _sportId);
+                                    var groups = selectedSport?.Type == SportType.Volleyball ? "A, B, C, D (4 groups)" : "A, B (2 groups)";
+                                }
+                                @groups
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Teams</strong></td>
+                            <td>@_teamNames.Count(n => !string.IsNullOrWhiteSpace(n)) teams</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Start Date</strong></td>
+                            <td>@(_startDate?.ToString("d") ?? "Not set")</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Location</strong></td>
+                            <td>@(string.IsNullOrEmpty(_location) ? "Not set" : _location)</td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+                
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Teams:</MudText>
+                <MudChipSet T="string">
+                    @foreach (var name in _teamNames.Where(n => !string.IsNullOrWhiteSpace(n)))
+                    {
+                        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined">@name</MudChip>
+                    }
+                </MudChipSet>
+                
+                <MudAlert Severity="Severity.Info" Class="mt-4">
+                    After creating the tournament, you'll proceed to the <strong>Draft</strong> page where teams will be randomly assigned to groups.
+                </MudAlert>
+            </MudPaper>
+        </ChildContent>
+    </MudStep>
+</MudStepper>
+
+<MudStack Row="true" Justify="Justify.FlexEnd" Class="mt-4">
+    <MudButton Variant="Variant.Text" Href="/tournaments">Cancel</MudButton>
+    
+    @if (_activeIndex > 0)
+    {
+        <MudButton Variant="Variant.Outlined" OnClick="PreviousStep">Back</MudButton>
+    }
+    
+    @if (_activeIndex < 2)
+    {
+        <MudButton Variant="Variant.Filled" 
+                   Color="Color.Primary" 
+                   OnClick="NextStep"
+                   Disabled="@(!CanProceed())">
+            Next
+        </MudButton>
+    }
+    else
+    {
+        <MudButton Variant="Variant.Filled" 
+                   Color="Color.Primary" 
+                   OnClick="CreateTournament"
+                   Disabled="@(!CanCreate() || _saving)">
+            @if (_saving)
+            {
+                <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+            }
+            Create & Start Draft
+        </MudButton>
+    }
+</MudStack>
+
+@code {
+    private MudStepper? _stepper;
+    private int _activeIndex = 0;
+    private List<Sport> _sports = new();
+    
+    // Step 1 fields
+    private string _name = string.Empty;
+    private int _sportId;
+    private DateTime? _startDate = DateTime.Today;
+    private string? _location;
+    private string? _description;
+    
+    // Step 2 fields
+    private int _numberOfTeams = 8;
+    private List<string> _teamNames = new();
+    
+    private bool _saving;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        _sports = await TournamentService.GetAllSportsAsync();
+        if (_sports.Any())
+        {
+            _sportId = _sports.First().Id;
+        }
+        
+        // Initialize team names
+        UpdateTeamCount();
+    }
+    
+    private void UpdateTeamCount()
+    {
+        while (_teamNames.Count < _numberOfTeams)
+        {
+            _teamNames.Add($"Team {_teamNames.Count + 1}");
+        }
+        while (_teamNames.Count > _numberOfTeams)
+        {
+            _teamNames.RemoveAt(_teamNames.Count - 1);
+        }
+    }
+    
+    private bool CanProceed()
+    {
+        return _activeIndex switch
+        {
+            0 => !string.IsNullOrWhiteSpace(_name) && _sportId > 0,
+            1 => _teamNames.Count(n => !string.IsNullOrWhiteSpace(n)) >= 4,
+            _ => true
+        };
+    }
+    
+    private bool CanCreate()
+    {
+        return !string.IsNullOrWhiteSpace(_name) 
+               && _sportId > 0 
+               && _teamNames.Count(n => !string.IsNullOrWhiteSpace(n)) >= 4;
+    }
+    
+    private async Task NextStep()
+    {
+        if (_stepper != null && CanProceed())
+        {
+            await _stepper.NextStepAsync();
+        }
+    }
+    
+    private async Task PreviousStep()
+    {
+        if (_stepper != null && _activeIndex > 0)
+        {
+            await _stepper.PreviousStepAsync();
+        }
+    }
+    
+    private async Task CreateTournament()
+    {
+        if (!CanCreate()) return;
+        
+        _saving = true;
+        
+        try
+        {
+            var validTeamNames = _teamNames
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .Select(n => n.Trim())
+                .ToList();
+            
+            var tournament = await TournamentService.CreateTournamentWithTeamsAsync(
+                _name,
+                _description,
+                _sportId,
+                _location,
+                _startDate,
+                validTeamNames
+            );
+            
+            Snackbar.Add("Tournament created! Starting draft...", Severity.Success);
+            NavigationManager.NavigateTo($"/tournaments/{tournament.Id}/draft");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error creating tournament: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

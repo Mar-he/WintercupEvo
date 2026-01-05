@@ -1,0 +1,294 @@
+@page "/tournaments/{Id:int}"
+@inject TournamentService TournamentService
+@inject MatchService MatchService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject NavigationManager NavigationManager
+
+<PageTitle>@(_tournament?.Name ?? "Tournament") - TournamentEvo</PageTitle>
+
+@if (_loading)
+{
+    <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+}
+else if (_tournament == null)
+{
+    <MudAlert Severity="Severity.Error">Tournament not found.</MudAlert>
+}
+else
+{
+    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start" Class="mb-4">
+        <div>
+            <MudBreadcrumbs Items="_breadcrumbs" />
+            <MudText Typo="Typo.h4">@_tournament.Name</MudText>
+            <MudStack Row="true" Class="mt-2">
+                <MudChip T="string" Color="@GetStatusColor(_tournament.Status)">@_tournament.Status</MudChip>
+                <MudChip T="string" Color="Color.Primary">@_tournament.Sport.Name</MudChip>
+                <MudChip T="string" Icon="@Icons.Material.Filled.Category">@_tournament.Format</MudChip>
+            </MudStack>
+        </div>
+        <MudStack Row="true">
+            @if (_tournament.Status == TournamentStatus.Draft)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Casino" 
+                           Href="@($"/tournaments/{_tournament.Id}/draft")">
+                    Continue Draft
+                </MudButton>
+            }
+            @if (_tournament.Status == TournamentStatus.GroupStage && !_tournament.Matches.Any())
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.PlayArrow" 
+                           OnClick="GenerateGroupStageMatches">
+                    Generate Group Matches
+                </MudButton>
+            }
+        </MudStack>
+    </MudStack>
+    
+    <MudTabs Elevation="2" Rounded="true" ApplyEffectsToContainer="true" Class="mb-4">
+        <MudTabPanel Text="Overview" Icon="@Icons.Material.Filled.Info">
+            <MudPaper Elevation="0" Class="pa-4">
+                <MudGrid>
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Description</MudText>
+                        <MudText Typo="Typo.body1">@(_tournament.Description ?? "No description")</MudText>
+                    </MudItem>
+                    <MudItem xs="12" md="3">
+                        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Start Date</MudText>
+                        <MudText Typo="Typo.body1">@(_tournament.StartDate?.ToString("MMM d, yyyy") ?? "TBD")</MudText>
+                    </MudItem>
+                    <MudItem xs="12" md="3">
+                        <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Location</MudText>
+                        <MudText Typo="Typo.body1">@(_tournament.Location ?? "TBD")</MudText>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+        </MudTabPanel>
+        
+        <MudTabPanel Text="@($"Groups ({_tournament.Groups.Count})")" Icon="@Icons.Material.Filled.Groups">
+            <MudPaper Elevation="0" Class="pa-4">
+                @if (!_tournament.Groups.Any())
+                {
+                    <MudAlert Severity="Severity.Info">No groups created yet.</MudAlert>
+                }
+                else
+                {
+                    <MudGrid>
+                        @foreach (var group in _tournament.Groups.OrderBy(g => g.Name))
+                        {
+                            <MudItem xs="12" sm="6" md="@(_tournament.Groups.Count <= 2 ? 6 : 3)">
+                                <MudCard Elevation="1">
+                                    <MudCardHeader>
+                                        <CardHeaderContent>
+                                            <MudText Typo="Typo.h6">Group @group.Name</MudText>
+                                        </CardHeaderContent>
+                                        <CardHeaderActions>
+                                            <MudChip T="string" Size="Size.Small" Color="Color.Primary">
+                                                @group.Teams.Count teams
+                                            </MudChip>
+                                        </CardHeaderActions>
+                                    </MudCardHeader>
+                                    <MudCardContent>
+                                        @if (!group.Teams.Any())
+                                        {
+                                            <MudText Typo="Typo.body2" Color="Color.Secondary">No teams drafted yet</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudList T="Team" Dense="true">
+                                                @foreach (var team in group.Teams.OrderBy(t => t.Name))
+                                                {
+                                                    <MudListItem T="Team" Icon="@Icons.Material.Filled.SportsSoccer">
+                                                        @team.Name
+                                                    </MudListItem>
+                                                }
+                                            </MudList>
+                                        }
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                }
+            </MudPaper>
+        </MudTabPanel>
+        
+        <MudTabPanel Text="@($"Teams ({_tournament.Teams.Count})")" Icon="@Icons.Material.Filled.People">
+            <MudPaper Elevation="0" Class="pa-4">
+                <MudText Typo="Typo.h6" Class="mb-4">All Teams</MudText>
+                
+                @if (!_tournament.Teams.Any())
+                {
+                    <MudAlert Severity="Severity.Info">No teams in this tournament.</MudAlert>
+                }
+                else
+                {
+                    <MudTable Items="@_tournament.Teams.OrderBy(t => t.Group?.Name).ThenBy(t => t.Name)" Dense="true" Hover="true">
+                        <HeaderContent>
+                            <MudTh>Team</MudTh>
+                            <MudTh>Group</MudTh>
+                            <MudTh>Created</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="Team">@context.Name</MudTd>
+                            <MudTd DataLabel="Group">
+                                @if (context.Group != null)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Primary">@context.Group.Name</MudChip>
+                                }
+                                else
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Warning">Undrafted</MudChip>
+                                }
+                            </MudTd>
+                            <MudTd DataLabel="Created">@context.CreatedAt.ToString("MMM d, yyyy")</MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                }
+            </MudPaper>
+        </MudTabPanel>
+        
+        <MudTabPanel Text="@($"Matches ({_tournament.Matches.Count})")" Icon="@Icons.Material.Filled.SportsScore">
+            <MudPaper Elevation="0" Class="pa-4">
+                @if (!_tournament.Matches.Any())
+                {
+                    @if (_tournament.Status == TournamentStatus.GroupStage)
+                    {
+                        <MudAlert Severity="Severity.Info">Click "Generate Group Matches" to create the group stage matches.</MudAlert>
+                    }
+                    else
+                    {
+                        <MudAlert Severity="Severity.Info">No matches scheduled yet. Complete the draft first.</MudAlert>
+                    }
+                }
+                else
+                {
+                    @foreach (var round in _tournament.Matches.GroupBy(m => m.Round).OrderBy(g => g.Key))
+                    {
+                        <MudText Typo="Typo.h6" Class="mt-4 mb-2">Round @round.Key</MudText>
+                        <MudGrid>
+                            @foreach (var match in round.OrderBy(m => m.MatchNumber))
+                            {
+                                <MudItem xs="12" sm="6" md="4">
+                                    <MudCard Elevation="1" Class="pa-2">
+                                        <MudCardContent>
+                                            <MudStack Spacing="1">
+                                                <MudStack Row="true" Justify="Justify.SpaceBetween">
+                                                    <MudText Typo="Typo.body2">@(match.HomeTeam?.Name ?? "TBD")</MudText>
+                                                    <MudText Typo="Typo.body2" Style="font-weight: bold">@match.HomeScore</MudText>
+                                                </MudStack>
+                                                <MudStack Row="true" Justify="Justify.SpaceBetween">
+                                                    <MudText Typo="Typo.body2">@(match.AwayTeam?.Name ?? "TBD")</MudText>
+                                                    <MudText Typo="Typo.body2" Style="font-weight: bold">@match.AwayScore</MudText>
+                                                </MudStack>
+                                                <MudChip T="string" Size="Size.Small" Color="@GetMatchStatusColor(match.Status)">
+                                                    @match.Status
+                                                </MudChip>
+                                            </MudStack>
+                                        </MudCardContent>
+                                        @if (match.Status != MatchStatus.Completed && match.HomeTeamId.HasValue && match.AwayTeamId.HasValue)
+                                        {
+                                            <MudCardActions>
+                                                <MudButton Size="Size.Small" Color="Color.Primary" OnClick="@(() => OpenRecordResultDialog(match))">
+                                                    Record Result
+                                                </MudButton>
+                                            </MudCardActions>
+                                        }
+                                    </MudCard>
+                                </MudItem>
+                            }
+                        </MudGrid>
+                    }
+                }
+            </MudPaper>
+        </MudTabPanel>
+    </MudTabs>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    
+    private Tournament? _tournament;
+    private bool _loading = true;
+    
+    private List<BreadcrumbItem> _breadcrumbs = new()
+    {
+        new BreadcrumbItem("Tournaments", href: "/tournaments"),
+        new BreadcrumbItem("Tournament Details", href: null, disabled: true)
+    };
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTournament();
+    }
+    
+    private async Task LoadTournament()
+    {
+        _loading = true;
+        _tournament = await TournamentService.GetTournamentByIdAsync(Id);
+        _loading = false;
+    }
+    
+    private Color GetStatusColor(TournamentStatus status) => status switch
+    {
+        TournamentStatus.Setup => Color.Default,
+        TournamentStatus.Draft => Color.Warning,
+        TournamentStatus.GroupStage => Color.Info,
+        TournamentStatus.Knockout => Color.Success,
+        TournamentStatus.Completed => Color.Primary,
+        TournamentStatus.Cancelled => Color.Error,
+        _ => Color.Default
+    };
+    
+    private Color GetMatchStatusColor(MatchStatus status) => status switch
+    {
+        MatchStatus.Scheduled => Color.Default,
+        MatchStatus.InProgress => Color.Warning,
+        MatchStatus.Completed => Color.Success,
+        MatchStatus.Postponed => Color.Info,
+        MatchStatus.Cancelled => Color.Error,
+        _ => Color.Default
+    };
+    
+    private async Task GenerateGroupStageMatches()
+    {
+        var result = await DialogService.ShowMessageBox(
+            "Generate Group Matches",
+            "This will generate all group stage matches. Are you sure?",
+            yesText: "Generate",
+            cancelText: "Cancel");
+        
+        if (result == true)
+        {
+            try
+            {
+                await TournamentService.GenerateGroupStageMatchesAsync(Id);
+                Snackbar.Add("Group stage matches generated successfully", Severity.Success);
+                await LoadTournament();
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Error generating matches: {ex.Message}", Severity.Error);
+            }
+        }
+    }
+    
+    private async Task OpenRecordResultDialog(Match match)
+    {
+        var parameters = new DialogParameters<RecordResultDialog>
+        {
+            { x => x.Match, match },
+            { x => x.IsVolleyball, _tournament!.Sport.Type == SportType.Volleyball }
+        };
+        
+        var dialog = await DialogService.ShowAsync<RecordResultDialog>("Record Match Result", parameters);
+        var result = await dialog.Result;
+        
+        if (result != null && !result.Canceled && result.Data is RecordResultDialog.MatchResult matchResult)
+        {
+            await MatchService.RecordMatchResultAsync(match.Id, matchResult.HomeScore, matchResult.AwayScore, matchResult.SetScores);
+            Snackbar.Add("Match result recorded", Severity.Success);
+            await LoadTournament();
+        }
+    }
+}

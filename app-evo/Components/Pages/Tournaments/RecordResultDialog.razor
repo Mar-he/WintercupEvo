@@ -1,0 +1,60 @@
+<MudDialog>
+    <DialogContent>
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.subtitle1" Class="mb-2">
+                    @Match.HomeTeam?.Name vs @Match.AwayTeam?.Name
+                </MudText>
+            </MudItem>
+            
+            <MudItem xs="6">
+                <MudNumericField @bind-Value="_homeScore" 
+                                 Label="@(Match.HomeTeam?.Name ?? "Home")" 
+                                 Min="0"
+                                 Variant="Variant.Outlined" />
+            </MudItem>
+            
+            <MudItem xs="6">
+                <MudNumericField @bind-Value="_awayScore" 
+                                 Label="@(Match.AwayTeam?.Name ?? "Away")" 
+                                 Min="0"
+                                 Variant="Variant.Outlined" />
+            </MudItem>
+            
+            @if (IsVolleyball)
+            {
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="_setScores" 
+                                  Label="Set Scores (e.g., 25-23, 25-21, 25-19)" 
+                                  Variant="Variant.Outlined"
+                                  HelperText="Enter individual set scores separated by commas" />
+                </MudItem>
+            }
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" OnClick="Submit">Save Result</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = null!;
+    
+    [Parameter] public Match Match { get; set; } = null!;
+    [Parameter] public bool IsVolleyball { get; set; }
+    
+    private int _homeScore;
+    private int _awayScore;
+    private string? _setScores;
+    
+    private void Cancel() => MudDialog.Cancel();
+    
+    private void Submit()
+    {
+        var result = new MatchResult(_homeScore, _awayScore, _setScores);
+        MudDialog.Close(DialogResult.Ok(result));
+    }
+    
+    public record MatchResult(int HomeScore, int AwayScore, string? SetScores);
+}

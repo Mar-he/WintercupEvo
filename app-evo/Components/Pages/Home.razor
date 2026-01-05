@@ -1,0 +1,89 @@
+﻿@page "/"
+@inject TournamentService TournamentService
+@inject MatchService MatchService
+
+<PageTitle>TournamentEvo - Home</PageTitle>
+
+<MudText Typo="Typo.h3" Class="mb-4">Welcome to TournamentEvo</MudText>
+<MudText Typo="Typo.body1" Class="mb-6">Manage your volleyball and football tournaments with ease.</MudText>
+
+<MudGrid>
+    <MudItem xs="12" md="6">
+        <MudPaper Elevation="2" Class="pa-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-2">
+                <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" Size="Size.Large" Color="Color.Primary" />
+                <MudText Typo="Typo.h5">Tournaments</MudText>
+            </MudStack>
+            <MudText Typo="Typo.h3" Color="Color.Primary">@_tournamentCount</MudText>
+            <MudText Typo="Typo.body2" Class="mb-4">Active tournaments</MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/tournaments" FullWidth="true">
+                View Tournaments
+            </MudButton>
+        </MudPaper>
+    </MudItem>
+    
+    <MudItem xs="12" md="6">
+        <MudPaper Elevation="2" Class="pa-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-2">
+                <MudIcon Icon="@Icons.Material.Filled.SportsScore" Size="Size.Large" Color="Color.Success" />
+                <MudText Typo="Typo.h5">Matches</MudText>
+            </MudStack>
+            <MudText Typo="Typo.h3" Color="Color.Success">@_upcomingMatches</MudText>
+            <MudText Typo="Typo.body2" Class="mb-4">Upcoming matches</MudText>
+            <MudButton Variant="Variant.Filled" Color="Color.Success" Href="/matches" FullWidth="true">
+                View Matches
+            </MudButton>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+<MudPaper Elevation="2" Class="pa-6 mt-6">
+    <MudText Typo="Typo.h5" Class="mb-4">Quick Start</MudText>
+    <MudButton Variant="Variant.Filled" 
+               Color="Color.Primary" 
+               Size="Size.Large"
+               Href="/tournaments/create"
+               StartIcon="@Icons.Material.Filled.Add">
+        Create New Tournament
+    </MudButton>
+</MudPaper>
+
+<MudGrid Class="mt-6">
+    <MudItem xs="12" md="6">
+        <MudPaper Elevation="2" Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.SportsVolleyball" Class="mr-2" />
+                Volleyball (4 Groups)
+            </MudText>
+            <MudText Typo="Typo.body2">
+                Create volleyball tournaments with 4 groups (A, B, C, D) and set-based scoring.
+            </MudText>
+        </MudPaper>
+    </MudItem>
+    
+    <MudItem xs="12" md="6">
+        <MudPaper Elevation="2" Class="pa-4">
+            <MudText Typo="Typo.h6" Class="mb-4">
+                <MudIcon Icon="@Icons.Material.Filled.SportsSoccer" Class="mr-2" />
+                Football (2 Groups)
+            </MudText>
+            <MudText Typo="Typo.body2">
+                Organize football tournaments with 2 groups (A, B) and goal-based scoring.
+            </MudText>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private int _tournamentCount;
+    private int _upcomingMatches;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        var tournaments = await TournamentService.GetAllTournamentsAsync();
+        _tournamentCount = tournaments.Count(t => t.Status != TournamentStatus.Completed && t.Status != TournamentStatus.Cancelled);
+        
+        var upcoming = await MatchService.GetUpcomingMatchesAsync();
+        _upcomingMatches = upcoming.Count;
+    }
+}

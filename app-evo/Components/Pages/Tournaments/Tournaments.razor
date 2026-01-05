@@ -1,0 +1,161 @@
+@page "/tournaments"
+@inject TournamentService TournamentService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<PageTitle>Tournaments - TournamentEvo</PageTitle>
+
+<MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-4">
+    <MudText Typo="Typo.h4">Tournaments</MudText>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Href="/tournaments/create">
+        Create Tournament
+    </MudButton>
+</MudStack>
+
+<MudPaper Elevation="2" Class="pa-4 mb-4">
+    <MudStack Row="true" Spacing="4">
+        <MudTextField @bind-Value="_searchString" 
+                      Placeholder="Search tournaments..." 
+                      Adornment="Adornment.Start" 
+                      AdornmentIcon="@Icons.Material.Filled.Search"
+                      Immediate="true"
+                      Class="flex-grow-1" />
+        <MudSelect T="int?" @bind-Value="_selectedSportId" Label="Sport" Style="min-width: 150px;">
+            <MudSelectItem T="int?" Value="null">All Sports</MudSelectItem>
+            @foreach (var sport in _sports)
+            {
+                <MudSelectItem T="int?" Value="@sport.Id">@sport.Name</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="TournamentStatus?" @bind-Value="_selectedStatus" Label="Status" Style="min-width: 150px;">
+            <MudSelectItem T="TournamentStatus?" Value="null">All Statuses</MudSelectItem>
+            @foreach (TournamentStatus status in Enum.GetValues<TournamentStatus>())
+            {
+                <MudSelectItem T="TournamentStatus?" Value="@status">@status</MudSelectItem>
+            }
+        </MudSelect>
+    </MudStack>
+</MudPaper>
+
+@if (_loading)
+{
+    <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
+}
+else if (!_tournaments.Any())
+{
+    <MudAlert Severity="Severity.Info">No tournaments found. Create your first tournament!</MudAlert>
+}
+else
+{
+    <MudGrid>
+        @foreach (var tournament in FilteredTournaments)
+        {
+            <MudItem xs="12" sm="6" md="4">
+                <MudCard Elevation="2">
+                    <MudCardHeader>
+                        <CardHeaderAvatar>
+                            <MudAvatar Color="@GetStatusColor(tournament.Status)" Size="Size.Large">
+                                <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" />
+                            </MudAvatar>
+                        </CardHeaderAvatar>
+                        <CardHeaderContent>
+                            <MudText Typo="Typo.h6">@tournament.Name</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@tournament.Sport.Name</MudText>
+                        </CardHeaderContent>
+                        <CardHeaderActions>
+                            <MudMenu Icon="@Icons.Material.Filled.MoreVert">
+                                <MudMenuItem Href="@($"/tournaments/{tournament.Id}")">View</MudMenuItem>
+                                @if (tournament.Status == TournamentStatus.Draft)
+                                {
+                                    <MudMenuItem Href="@($"/tournaments/{tournament.Id}/draft")">Continue Draft</MudMenuItem>
+                                }
+                                <MudMenuItem OnClick="@(() => DeleteTournament(tournament))">Delete</MudMenuItem>
+                            </MudMenu>
+                        </CardHeaderActions>
+                    </MudCardHeader>
+                    <MudCardContent>
+                        <MudStack Spacing="2">
+                            <MudChip T="string" Color="@GetStatusColor(tournament.Status)" Size="Size.Small">
+                                @tournament.Status
+                            </MudChip>
+                            <MudChip T="string" Size="Size.Small" Icon="@Icons.Material.Filled.Category">
+                                @tournament.Format
+                            </MudChip>
+                            <MudStack Row="true" AlignItems="AlignItems.Center">
+                                <MudIcon Icon="@Icons.Material.Filled.Groups" Size="Size.Small" />
+                                <MudText Typo="Typo.body2">@tournament.Teams.Count teams</MudText>
+                            </MudStack>
+                            @if (tournament.StartDate.HasValue)
+                            {
+                                <MudStack Row="true" AlignItems="AlignItems.Center">
+                                    <MudIcon Icon="@Icons.Material.Filled.CalendarToday" Size="Size.Small" />
+                                    <MudText Typo="Typo.body2">@tournament.StartDate.Value.ToString("MMM d, yyyy")</MudText>
+                                </MudStack>
+                            }
+                        </MudStack>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButton Variant="Variant.Text" Color="Color.Primary" Href="@($"/tournaments/{tournament.Id}")">
+                            View Details
+                        </MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        }
+    </MudGrid>
+}
+
+@code {
+    private List<Tournament> _tournaments = new();
+    private List<Sport> _sports = new();
+    private bool _loading = true;
+    private string _searchString = "";
+    private int? _selectedSportId;
+    private TournamentStatus? _selectedStatus;
+    
+    private IEnumerable<Tournament> FilteredTournaments => _tournaments
+        .Where(t => string.IsNullOrEmpty(_searchString) || 
+                    t.Name.Contains(_searchString, StringComparison.OrdinalIgnoreCase))
+        .Where(t => !_selectedSportId.HasValue || t.SportId == _selectedSportId.Value)
+        .Where(t => !_selectedStatus.HasValue || t.Status == _selectedStatus.Value);
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+    
+    private async Task LoadData()
+    {
+        _loading = true;
+        _tournaments = await TournamentService.GetAllTournamentsAsync();
+        _sports = await TournamentService.GetAllSportsAsync();
+        _loading = false;
+    }
+    
+    private Color GetStatusColor(TournamentStatus status) => status switch
+    {
+        TournamentStatus.Setup => Color.Default,
+        TournamentStatus.Draft => Color.Warning,
+        TournamentStatus.GroupStage => Color.Info,
+        TournamentStatus.Knockout => Color.Success,
+        TournamentStatus.Completed => Color.Primary,
+        TournamentStatus.Cancelled => Color.Error,
+        _ => Color.Default
+    };
+    
+    private async Task DeleteTournament(Tournament tournament)
+    {
+        var result = await DialogService.ShowMessageBox(
+            "Delete Tournament",
+            $"Are you sure you want to delete '{tournament.Name}'? This action cannot be undone.",
+            yesText: "Delete",
+            cancelText: "Cancel");
+        
+        if (result == true)
+        {
+            await TournamentService.DeleteTournamentAsync(tournament.Id);
+            Snackbar.Add($"Tournament '{tournament.Name}' deleted successfully", Severity.Success);
+            await LoadData();
+        }
+    }
+}

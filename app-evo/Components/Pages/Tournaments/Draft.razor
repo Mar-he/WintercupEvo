@@ -1,0 +1,364 @@
+@page "/tournaments/{Id:int}/draft"
+@inject TournamentService TournamentService
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
+@inject IJSRuntime JS
+
+<PageTitle>Draft - @(_tournament?.Name ?? "Tournament") - TournamentEvo</PageTitle>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (_tournament == null)
+{
+    <MudAlert Severity="Severity.Error">Tournament not found</MudAlert>
+}
+else if (_draftComplete)
+{
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <MudPaper Elevation="3" Class="pa-8 text-center">
+            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Large" Color="Color.Success" Class="mb-4" />
+            <MudText Typo="Typo.h4" Class="mb-4">Draft Complete!</MudText>
+            <MudText Typo="Typo.body1" Class="mb-6">All teams have been assigned to their groups.</MudText>
+            
+            <MudGrid Justify="Justify.Center" Class="mb-6">
+                @foreach (var group in _groups.OrderBy(g => g.Name))
+                {
+                    <MudItem xs="12" sm="6" md="3">
+                        <MudPaper Elevation="2" Class="pa-4">
+                            <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-2">Group @group.Name</MudText>
+                            @foreach (var team in group.Teams)
+                            {
+                                <MudText Typo="Typo.body2">@team.Name</MudText>
+                            }
+                        </MudPaper>
+                    </MudItem>
+                }
+            </MudGrid>
+            
+            <MudButton Variant="Variant.Filled" 
+                       Color="Color.Primary" 
+                       Size="Size.Large"
+                       Href="@($"/tournaments/{Id}")">
+                View Tournament
+            </MudButton>
+        </MudPaper>
+    </MudContainer>
+}
+else
+{
+    <MudGrid>
+        @* Left side: Groups *@
+        <MudItem xs="12" md="8">
+            <MudText Typo="Typo.h4" Class="mb-4">@_tournament.Name - Team Draft</MudText>
+            
+            <MudGrid>
+                @foreach (var group in _groups.OrderBy(g => g.Name))
+                {
+                    <MudItem xs="12" sm="6" md="@(_groups.Count == 2 ? 6 : 3)">
+                        <MudPaper Elevation="2" Class="pa-4" Style="@GetGroupStyle(group)">
+                            <MudText Typo="Typo.h5" Color="Color.Primary" Class="mb-3">
+                                <MudIcon Icon="@Icons.Material.Filled.GroupWork" Class="mr-2" />
+                                Group @group.Name
+                            </MudText>
+                            <MudDivider Class="mb-3" />
+                            
+                            @if (!group.Teams.Any())
+                            {
+                                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="font-italic">
+                                    No teams yet
+                                </MudText>
+                            }
+                            else
+                            {
+                                @foreach (var team in group.Teams)
+                                {
+                                    <MudChip T="string" 
+                                             Color="@(_lastDraftedTeamId == team.Id ? Color.Success : Color.Default)"
+                                             Variant="Variant.Filled"
+                                             Class="ma-1">
+                                        @team.Name
+                                    </MudChip>
+                                }
+                            }
+                        </MudPaper>
+                    </MudItem>
+                }
+            </MudGrid>
+        </MudItem>
+        
+        @* Right side: Draft controls *@
+        <MudItem xs="12" md="4">
+            <MudPaper Elevation="3" Class="pa-6">
+                <MudText Typo="Typo.h5" Class="mb-4 text-center">Draft Control</MudText>
+                
+                @* Dice animation area *@
+                <MudPaper Elevation="0" 
+                          Class="pa-8 mb-4 text-center" 
+                          Style="background: linear-gradient(135deg, #1976D2 0%, #42A5F5 100%); border-radius: 16px; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                    
+                    @if (_isRolling)
+                    {
+                        <div class="dice-container rolling">
+                            <MudIcon Icon="@Icons.Material.Filled.Casino" 
+                                     Size="Size.Large" 
+                                     Style="font-size: 80px; color: white;" />
+                        </div>
+                        <MudText Typo="Typo.h6" Style="color: white;" Class="mt-4">Rolling...</MudText>
+                    }
+                    else if (_currentTeam != null && _targetGroup != null)
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.Celebration" 
+                                 Size="Size.Large" 
+                                 Style="font-size: 60px; color: #FFD700;" />
+                        <MudText Typo="Typo.h5" Style="color: white;" Class="mt-2">
+                            @_currentTeam.Name
+                        </MudText>
+                        <MudText Typo="Typo.h6" Style="color: #FFD700;" Class="mt-1">
+                            → Group @_targetGroup.Name!
+                        </MudText>
+                    }
+                    else if (_undraftedTeams.Any())
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.Casino" 
+                                 Size="Size.Large" 
+                                 Style="font-size: 80px; color: white; opacity: 0.7;" />
+                        <MudText Typo="Typo.body1" Style="color: white; opacity: 0.9;" Class="mt-4">
+                            Click to draft next team
+                        </MudText>
+                    }
+                    else
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" 
+                                 Size="Size.Large" 
+                                 Style="font-size: 80px; color: #FFD700;" />
+                        <MudText Typo="Typo.h6" Style="color: white;" Class="mt-4">
+                            All teams drafted!
+                        </MudText>
+                    }
+                </MudPaper>
+                
+                @* Draft button *@
+                @if (_undraftedTeams.Any())
+                {
+                    <MudButton Variant="Variant.Filled" 
+                               Color="Color.Primary" 
+                               FullWidth="true"
+                               Size="Size.Large"
+                               OnClick="RollDraft"
+                               Disabled="@_isRolling"
+                               Class="mb-4"
+                               Style="height: 60px; font-size: 1.2rem;">
+                        <MudIcon Icon="@Icons.Material.Filled.Casino" Class="mr-2" />
+                        @(_isRolling ? "Rolling..." : "Roll Draft!")
+                    </MudButton>
+                    
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="text-center">
+                        @_undraftedTeams.Count teams remaining
+                    </MudText>
+                }
+                else
+                {
+                    <MudButton Variant="Variant.Filled" 
+                               Color="Color.Success" 
+                               FullWidth="true"
+                               Size="Size.Large"
+                               OnClick="CompleteDraft"
+                               Class="mb-4"
+                               Style="height: 60px; font-size: 1.2rem;">
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Class="mr-2" />
+                        Complete Draft
+                    </MudButton>
+                }
+                
+                <MudDivider Class="my-4" />
+                
+                @* Undrafted teams list *@
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Undrafted Teams:</MudText>
+                @if (!_undraftedTeams.Any())
+                {
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="font-italic">
+                        All teams have been drafted
+                    </MudText>
+                }
+                else
+                {
+                    <MudStack Spacing="1">
+                        @foreach (var team in _undraftedTeams)
+                        {
+                            <MudChip T="string" 
+                                     Size="Size.Small" 
+                                     Variant="Variant.Outlined"
+                                     Color="@(_currentTeam?.Id == team.Id ? Color.Warning : Color.Default)">
+                                @team.Name
+                            </MudChip>
+                        }
+                    </MudStack>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+<style>
+    .dice-container {
+        display: inline-block;
+    }
+    
+    .dice-container.rolling {
+        animation: shake 0.15s infinite;
+    }
+    
+    @@keyframes shake {
+        0% { transform: rotate(0deg); }
+        25% { transform: rotate(-15deg); }
+        50% { transform: rotate(0deg); }
+        75% { transform: rotate(15deg); }
+        100% { transform: rotate(0deg); }
+    }
+    
+    .dice-container.rolling .mud-icon-root {
+        animation: pulse 0.3s infinite;
+    }
+    
+    @@keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+</style>
+
+@code {
+    [Parameter] public int Id { get; set; }
+    
+    private Tournament? _tournament;
+    private List<Group> _groups = new();
+    private List<Team> _undraftedTeams = new();
+    private bool _loading = true;
+    private bool _isRolling;
+    private bool _draftComplete;
+    private Team? _currentTeam;
+    private Group? _targetGroup;
+    private int? _lastDraftedTeamId;
+    
+    private readonly Random _random = new();
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTournamentAsync();
+    }
+    
+    private async Task LoadTournamentAsync()
+    {
+        _loading = true;
+        
+        _tournament = await TournamentService.GetTournamentByIdAsync(Id);
+        
+        if (_tournament != null)
+        {
+            _groups = await TournamentService.GetTournamentGroupsAsync(Id);
+            _undraftedTeams = await TournamentService.GetUndraftedTeamsAsync(Id);
+            _draftComplete = !_undraftedTeams.Any() && _tournament.Status == TournamentStatus.GroupStage;
+        }
+        
+        _loading = false;
+    }
+    
+    private string GetGroupStyle(Group group)
+    {
+        if (_targetGroup?.Id == group.Id && !_isRolling)
+        {
+            return "border: 3px solid #4CAF50; transition: border 0.3s ease;";
+        }
+        return "border: 3px solid transparent; transition: border 0.3s ease;";
+    }
+    
+    private async Task RollDraft()
+    {
+        if (_isRolling || !_undraftedTeams.Any()) return;
+        
+        _isRolling = true;
+        _currentTeam = null;
+        _targetGroup = null;
+        StateHasChanged();
+        
+        // Play rolling sound
+        await PlaySound("roll");
+        
+        // Pick a random team
+        var teamIndex = _random.Next(_undraftedTeams.Count);
+        _currentTeam = _undraftedTeams[teamIndex];
+        
+        // Animate for a bit
+        await Task.Delay(1500);
+        
+        // Get target group (balanced assignment)
+        _targetGroup = await TournamentService.GetRandomGroupForDraftAsync(Id);
+        
+        _isRolling = false;
+        StateHasChanged();
+        
+        if (_targetGroup != null && _currentTeam != null)
+        {
+            // Play success sound
+            await PlaySound("success");
+            
+            // Assign team to group
+            await TournamentService.AssignTeamToGroupAsync(_currentTeam.Id, _targetGroup.Id);
+            _lastDraftedTeamId = _currentTeam.Id;
+            
+            // Reload data
+            _groups = await TournamentService.GetTournamentGroupsAsync(Id);
+            _undraftedTeams = await TournamentService.GetUndraftedTeamsAsync(Id);
+            
+            Snackbar.Add($"{_currentTeam.Name} drafted to Group {_targetGroup.Name}!", Severity.Success);
+        }
+        
+        StateHasChanged();
+    }
+    
+    private async Task PlaySound(string soundType)
+    {
+        try
+        {
+            // Use Web Audio API to play sounds
+            var frequency = soundType == "roll" ? 200 : 600;
+            var duration = soundType == "roll" ? 100 : 200;
+            
+            await JS.InvokeVoidAsync("eval", $@"
+                (function() {{
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    
+                    oscillator.frequency.value = {frequency};
+                    oscillator.type = '{(soundType == "roll" ? "square" : "sine")}';
+                    
+                    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + {duration / 1000.0});
+                    
+                    oscillator.start(ctx.currentTime);
+                    oscillator.stop(ctx.currentTime + {duration / 1000.0});
+                }})();
+            ");
+        }
+        catch
+        {
+            // Ignore audio errors
+        }
+    }
+    
+    private async Task CompleteDraft()
+    {
+        await TournamentService.CompleteDraftAsync(Id);
+        await TournamentService.GenerateGroupStageMatchesAsync(Id);
+        
+        _draftComplete = true;
+        Snackbar.Add("Draft completed! Group stage matches have been generated.", Severity.Success);
+        StateHasChanged();
+    }
+}
