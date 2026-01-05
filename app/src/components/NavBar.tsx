@@ -2,11 +2,13 @@ import React from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useTournament } from "../context/TournamentContext";
 import { getStepPath } from "../services/workflow";
+import { useAuth } from "../context/AuthContext";
 
 const NavBar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { tournament } = useTournament();
+  const { account, isAuthenticated, isLoading, signIn, signOut } = useAuth();
   return (
     <nav className="bg-linear-to-r from-[#111827]/90 via-[#102133]/90 to-[#0f2730]/90 backdrop-blur-lg border-b border-white/10 sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -58,6 +60,25 @@ const NavBar: React.FC = () => {
             >
               ➕ New Tournament
             </button>
+
+            <div className="flex items-center gap-2">
+              {isAuthenticated ? (
+                <button
+                  onClick={signOut}
+                  className="px-3 py-2 rounded-lg font-semibold text-sm bg-white/10 hover:bg-white/20 text-white transition-all duration-200 border border-white/10"
+                >
+                  {account?.name || account?.username || "Sign out"}
+                </button>
+              ) : (
+                <button
+                  onClick={signIn}
+                  disabled={isLoading}
+                  className="px-3 py-2 rounded-lg font-semibold text-sm bg-white/10 hover:bg-white/20 disabled:opacity-60 text-white transition-all duration-200 border border-white/10"
+                >
+                  {isLoading ? "Loading..." : "Sign in"}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

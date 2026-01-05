@@ -7,6 +7,7 @@ import {
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import React from "react";
 import { TournamentProvider } from "../context/TournamentContext";
+import { AuthProvider } from "../context/AuthContext";
 import NavBar from "../components/NavBar";
 import "../index.css";
 
@@ -33,12 +34,14 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RootDocument>
-      <TournamentProvider>
-        <div className="min-h-screen bg-linear-to-br from-[#111827] via-[#102133] to-[#0f2730]">
-          <NavBar />
-          <Outlet />
-        </div>
-      </TournamentProvider>
+      <AuthProvider>
+        <TournamentProvider>
+          <div className="min-h-screen bg-linear-to-br from-[#111827] via-[#102133] to-[#0f2730]">
+            <NavBar />
+            <Outlet />
+          </div>
+        </TournamentProvider>
+      </AuthProvider>
     </RootDocument>
   );
 }
