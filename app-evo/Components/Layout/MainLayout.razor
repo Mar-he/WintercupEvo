@@ -6,28 +6,55 @@
 <MudSnackbarProvider />
 
 <MudLayout>
-    <MudAppBar Elevation="1" Color="Color.Primary">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@ToggleDrawer" />
-        <MudText Typo="Typo.h5" Class="ml-3">TournamentEvo</MudText>
+    <MudAppBar Elevation="0">
+        <MudIconButton Icon="@Icons.Material.Rounded.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@ToggleDrawer" />
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Rounded.EmojiEvents" Size="Size.Medium" />
+            <MudText Typo="Typo.h6" Style="font-weight: 700; letter-spacing: -0.02em;">TournamentEvo</MudText>
+        </MudStack>
         <MudSpacer />
-        <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" 
-                       Color="Color.Inherit" 
-                       OnClick="@ToggleDarkMode" />
+        <MudTooltip Text="@(_isDarkMode ? "Light Mode" : "Dark Mode")" Placement="Placement.Bottom">
+            <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Rounded.LightMode : Icons.Material.Rounded.DarkMode)" 
+                           Color="Color.Inherit" 
+                           OnClick="@ToggleDarkMode" />
+        </MudTooltip>
     </MudAppBar>
     
-    <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
-        <MudNavMenu>
-            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
-            <MudNavGroup Title="Tournaments" Icon="@Icons.Material.Filled.EmojiEvents" Expanded="true">
-                <MudNavLink Href="/tournaments" Icon="@Icons.Material.Filled.List">All Tournaments</MudNavLink>
-                <MudNavLink Href="/tournaments/create" Icon="@Icons.Material.Filled.Add">Create Tournament</MudNavLink>
+    <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="0" Variant="DrawerVariant.Mini" OpenMiniOnHover="true">
+        <MudDrawerHeader Class="pa-4">
+            <MudStack>
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Style="font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+                    Navigation
+                </MudText>
+            </MudStack>
+        </MudDrawerHeader>
+        <MudNavMenu Rounded="true" Margin="Margin.Dense" Color="Color.Primary">
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Rounded.Home">
+                <MudText Typo="Typo.body2" Style="font-weight: 500;">Home</MudText>
+            </MudNavLink>
+            <MudNavGroup Title="Tournaments" Icon="@Icons.Material.Rounded.EmojiEvents" Expanded="true">
+                <MudNavLink Href="/tournaments" Icon="@Icons.Material.Rounded.FormatListBulleted">
+                    <MudText Typo="Typo.body2" Style="font-weight: 500;">All Tournaments</MudText>
+                </MudNavLink>
+                <MudNavLink Href="/tournaments/create" Icon="@Icons.Material.Rounded.AddCircle">
+                    <MudText Typo="Typo.body2" Style="font-weight: 500;">Create New</MudText>
+                </MudNavLink>
             </MudNavGroup>
-            <MudNavLink Href="/matches" Icon="@Icons.Material.Filled.SportsScore">Matches</MudNavLink>
+            <MudNavLink Href="/matches" Icon="@Icons.Material.Rounded.SportsScore">
+                <MudText Typo="Typo.body2" Style="font-weight: 500;">Matches</MudText>
+            </MudNavLink>
         </MudNavMenu>
+        <MudSpacer />
+        <MudStack Class="pa-4" Spacing="2">
+            <MudDivider />
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Align="Align.Center" Class="mt-2">
+                Made with 💜
+            </MudText>
+        </MudStack>
     </MudDrawer>
     
-    <MudMainContent>
-        <MudContainer MaxWidth="MaxWidth.Large" Class="py-4">
+    <MudMainContent Class="pt-4">
+        <MudContainer MaxWidth="MaxWidth.Large" Class="py-4 px-4 pt-15">
             @Body
         </MudContainer>
     </MudMainContent>
@@ -41,19 +68,99 @@
     {
         PaletteLight = new PaletteLight
         {
-            Primary = "#1976D2",
-            Secondary = "#FF9800",
-            AppbarBackground = "#1976D2",
-            Background = "#F5F5F5",
-            Surface = "#FFFFFF"
+            Primary = "#7C9CB8",
+            PrimaryContrastText = "#FFFFFF",
+            Secondary = "#D4C1EC",
+            SecondaryContrastText = "#1E293B",
+            Tertiary = "#F5C6D6",
+            Info = "#CAE9FF",
+            Success = "#B5EAD7",
+            Warning = "#FFDAB9",
+            Error = "#FFB5A7",
+            AppbarBackground = "#FFFFFF",
+            AppbarText = "#1E293B",
+            Background = "#F8FAFC",
+            Surface = "#FFFFFF",
+            DrawerBackground = "#FFFFFF",
+            DrawerText = "#1E293B",
+            TextPrimary = "#1E293B",
+            TextSecondary = "#64748B",
+            ActionDefault = "#64748B",
+            ActionDisabled = "#94A3B8",
+            Divider = "rgba(0,0,0,0.06)",
+            LinesDefault = "rgba(0,0,0,0.06)"
         },
         PaletteDark = new PaletteDark
         {
-            Primary = "#90CAF9",
-            Secondary = "#FFB74D",
-            AppbarBackground = "#1E1E1E",
-            Background = "#121212",
-            Surface = "#1E1E1E"
+            Primary = "#A8D5E5",
+            PrimaryContrastText = "#0F172A",
+            Secondary = "#D4C1EC",
+            SecondaryContrastText = "#0F172A",
+            Tertiary = "#F5C6D6",
+            Info = "#CAE9FF",
+            Success = "#B5EAD7",
+            Warning = "#FFDAB9",
+            Error = "#FFB5A7",
+            AppbarBackground = "#1E293B",
+            AppbarText = "#F1F5F9",
+            Background = "#0F172A",
+            Surface = "#1E293B",
+            DrawerBackground = "#1E293B",
+            DrawerText = "#F1F5F9",
+            TextPrimary = "#F1F5F9",
+            TextSecondary = "#94A3B8",
+            ActionDefault = "#94A3B8",
+            ActionDisabled = "#475569",
+            Divider = "rgba(255,255,255,0.08)",
+            LinesDefault = "rgba(255,255,255,0.08)"
+        },
+        Typography = new Typography
+        {
+            Default = new DefaultTypography
+            {
+                FontFamily = new[] { "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif" },
+                FontWeight = "400",
+                LineHeight = "1.5"
+            },
+            H1 = new H1Typography
+            {
+                FontWeight = "700",
+                LetterSpacing = "-0.02em"
+            },
+            H2 = new H2Typography
+            {
+                FontWeight = "700",
+                LetterSpacing = "-0.02em"
+            },
+            H3 = new H3Typography
+            {
+                FontWeight = "600",
+                LetterSpacing = "-0.01em"
+            },
+            H4 = new H4Typography
+            {
+                FontWeight = "600",
+                LetterSpacing = "-0.01em"
+            },
+            H5 = new H5Typography
+            {
+                FontWeight = "600"
+            },
+            H6 = new H6Typography
+            {
+                FontWeight = "600"
+            },
+            Button = new ButtonTypography
+            {
+                FontWeight = "600",
+                TextTransform = "none"
+            }
+        },
+        LayoutProperties = new LayoutProperties
+        {
+            DefaultBorderRadius = "16px",
+            DrawerWidthLeft = "280px",
+            DrawerMiniWidthLeft = "72px"
         }
     };
     

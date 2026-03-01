@@ -16,23 +16,29 @@ else if (_tournament == null)
 }
 else if (_draftComplete)
 {
-    <MudContainer MaxWidth="MaxWidth.Medium">
-        <MudPaper Elevation="3" Class="pa-8 text-center">
-            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Large" Color="Color.Success" Class="mb-4" />
-            <MudText Typo="Typo.h4" Class="mb-4">Draft Complete!</MudText>
-            <MudText Typo="Typo.body1" Class="mb-6">All teams have been assigned to their groups.</MudText>
+    <MudContainer MaxWidth="MaxWidth.ExtraLarge">
+        <div class="draft-complete-card">
+            <div class="success-icon">
+                <MudIcon Icon="@Icons.Material.Rounded.Check" Size="Size.Large" Style="color: white;" />
+            </div>
+            <MudText Typo="Typo.h4" Class="mb-2" Style="font-weight: 700;">Draft Complete!</MudText>
+            <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-6">All teams have been assigned to their groups.</MudText>
             
             <MudGrid Justify="Justify.Center" Class="mb-6">
                 @foreach (var group in _groups.OrderBy(g => g.Name))
                 {
-                    <MudItem xs="12" sm="6" md="3">
-                        <MudPaper Elevation="2" Class="pa-4">
-                            <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-2">Group @group.Name</MudText>
+                    <MudItem xs="12" sm="6" md="@(_groups.Count == 2 ? 6 : _groups.Count == 3 ? 4 : 3)">
+                        <div class="group-card pa-4">
+                            <MudText Typo="Typo.h4" Color="Color.Primary" Class="mb-4" Style="font-weight: 700;">
+                                Group @group.Name
+                            </MudText>
                             @foreach (var team in group.Teams)
                             {
-                                <MudText Typo="Typo.body2">@team.Name</MudText>
+                                <MudChip T="string" Size="Size.Large" Color="Color.Primary" Variant="Variant.Filled" Class="ma-2" Style="font-size: 1.1rem; padding: 12px 16px;">
+                                    @team.Name
+                                </MudChip>
                             }
-                        </MudPaper>
+                        </div>
                     </MudItem>
                 }
             </MudGrid>
@@ -40,192 +46,439 @@ else if (_draftComplete)
             <MudButton Variant="Variant.Filled" 
                        Color="Color.Primary" 
                        Size="Size.Large"
-                       Href="@($"/tournaments/{Id}")">
+                       Href="@($"/tournaments/{Id}")"
+                       Class="roll-button">
                 View Tournament
             </MudButton>
-        </MudPaper>
+        </div>
     </MudContainer>
 }
 else
 {
-    <MudGrid>
-        @* Left side: Groups *@
-        <MudItem xs="12" md="8">
-            <MudText Typo="Typo.h4" Class="mb-4">@_tournament.Name - Team Draft</MudText>
-            
-            <MudGrid>
-                @foreach (var group in _groups.OrderBy(g => g.Name))
-                {
-                    <MudItem xs="12" sm="6" md="@(_groups.Count == 2 ? 6 : 3)">
-                        <MudPaper Elevation="2" Class="pa-4" Style="@GetGroupStyle(group)">
-                            <MudText Typo="Typo.h5" Color="Color.Primary" Class="mb-3">
-                                <MudIcon Icon="@Icons.Material.Filled.GroupWork" Class="mr-2" />
-                                Group @group.Name
-                            </MudText>
-                            <MudDivider Class="mb-3" />
-                            
-                            @if (!group.Teams.Any())
-                            {
-                                <MudText Typo="Typo.body2" Color="Color.Secondary" Class="font-italic">
-                                    No teams yet
-                                </MudText>
-                            }
-                            else
-                            {
-                                @foreach (var team in group.Teams)
-                                {
-                                    <MudChip T="string" 
-                                             Color="@(_lastDraftedTeamId == team.Id ? Color.Success : Color.Default)"
-                                             Variant="Variant.Filled"
-                                             Class="ma-1">
-                                        @team.Name
-                                    </MudChip>
-                                }
-                            }
-                        </MudPaper>
-                    </MudItem>
-                }
-            </MudGrid>
-        </MudItem>
-        
-        @* Right side: Draft controls *@
-        <MudItem xs="12" md="4">
-            <MudPaper Elevation="3" Class="pa-6">
-                <MudText Typo="Typo.h5" Class="mb-4 text-center">Draft Control</MudText>
-                
-                @* Dice animation area *@
-                <MudPaper Elevation="0" 
-                          Class="pa-8 mb-4 text-center" 
-                          Style="background: linear-gradient(135deg, #1976D2 0%, #42A5F5 100%); border-radius: 16px; min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                    
+    <MudGrid Spacing="4">
+        @* Left side: Draft Controls at Top, then Groups *@
+        <MudItem xs="12" md="7">
+            @* Draft Hero Section *@
+            <div class="draft-hero-wrapper mb-6 @(_isRolling ? "rolling" : "") @(_showReveal ? "reveal" : "")">
+                <div class="draft-hero-content">
                     @if (_isRolling)
                     {
-                        <div class="dice-container rolling">
-                            <MudIcon Icon="@Icons.Material.Filled.Casino" 
+                        <div class="dice-container-large spinning">
+                            <MudIcon Icon="@Icons.Material.Rounded.Casino" 
                                      Size="Size.Large" 
-                                     Style="font-size: 80px; color: white;" />
+                                     Style="font-size: 200px; color: white;" />
                         </div>
-                        <MudText Typo="Typo.h6" Style="color: white;" Class="mt-4">Rolling...</MudText>
+                        <MudText Typo="Typo.h3" Style="color: white; font-weight: 700; text-shadow: 3px 3px 12px rgba(0,0,0,0.4); margin-top: 20px;" Class="pulse-text">
+                            Rolling...
+                        </MudText>
+                        @if (_cyclingTeamName != null)
+                        {
+                            <MudText Typo="Typo.h5" Style="color: white; opacity: 0.9; margin-top: 20px;" Class="cycling-team">
+                                @_cyclingTeamName
+                            </MudText>
+                        }
                     }
                     else if (_currentTeam != null && _targetGroup != null)
                     {
-                        <MudIcon Icon="@Icons.Material.Filled.Celebration" 
-                                 Size="Size.Large" 
-                                 Style="font-size: 60px; color: #FFD700;" />
-                        <MudText Typo="Typo.h5" Style="color: white;" Class="mt-2">
-                            @_currentTeam.Name
-                        </MudText>
-                        <MudText Typo="Typo.h6" Style="color: #FFD700;" Class="mt-1">
-                            → Group @_targetGroup.Name!
-                        </MudText>
+                        <div class="reveal-animation">
+                            <MudIcon Icon="@Icons.Material.Rounded.Celebration" 
+                                     Size="Size.Large" 
+                                     Style="font-size: 120px; color: white;" 
+                                     Class="celebration-icon" />
+                            <MudText Typo="Typo.h2" Style="color: white; font-weight: 800; text-shadow: 4px 4px 16px rgba(0,0,0,0.5); margin-top: 24px;" Class="team-reveal">
+                                @_currentTeam.Name
+                            </MudText>
+                            <MudChip T="string" Size="Size.Large" Color="Color.Primary" Class="mt-4 group-reveal" Style="font-size: 1.4rem; padding: 16px 32px; font-weight: 600;">
+                                → Group @_targetGroup.Name
+                            </MudChip>
+                        </div>
                     }
                     else if (_undraftedTeams.Any())
                     {
-                        <MudIcon Icon="@Icons.Material.Filled.Casino" 
+                        <MudIcon Icon="@Icons.Material.Rounded.Casino" 
                                  Size="Size.Large" 
-                                 Style="font-size: 80px; color: white; opacity: 0.7;" />
-                        <MudText Typo="Typo.body1" Style="color: white; opacity: 0.9;" Class="mt-4">
-                            Click to draft next team
+                                 Style="font-size: 160px; color: white; opacity: 0.8;" 
+                                 Class="idle-dice" />
+                        <MudText Typo="Typo.h5" Style="color: white; opacity: 0.9; font-weight: 600; margin-top: 20px;" Class="mt-4">
+                            Press Enter or Click to Draft
                         </MudText>
                     }
                     else
                     {
-                        <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" 
+                        <MudIcon Icon="@Icons.Material.Rounded.EmojiEvents" 
                                  Size="Size.Large" 
-                                 Style="font-size: 80px; color: #FFD700;" />
-                        <MudText Typo="Typo.h6" Style="color: white;" Class="mt-4">
+                                 Style="font-size: 160px; color: white;" />
+                        <MudText Typo="Typo.h5" Style="color: white; font-weight: 700; margin-top: 20px;" Class="mt-4">
                             All teams drafted!
                         </MudText>
                     }
-                </MudPaper>
-                
-                @* Draft button *@
-                @if (_undraftedTeams.Any())
-                {
+                </div>
+            </div>
+            
+            @* Draft Button *@
+            @if (_undraftedTeams.Any())
+            {
+                <div class="mb-6">
                     <MudButton Variant="Variant.Filled" 
                                Color="Color.Primary" 
                                FullWidth="true"
                                Size="Size.Large"
                                OnClick="RollDraft"
                                Disabled="@_isRolling"
-                               Class="mb-4"
-                               Style="height: 60px; font-size: 1.2rem;">
-                        <MudIcon Icon="@Icons.Material.Filled.Casino" Class="mr-2" />
+                               Class="roll-button">
+                        <MudIcon Icon="@Icons.Material.Rounded.Casino" Class="mr-2" />
                         @(_isRolling ? "Rolling..." : "Roll Draft!")
                     </MudButton>
-                    
-                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="text-center">
-                        @_undraftedTeams.Count teams remaining
-                    </MudText>
-                }
-                else
-                {
+                </div>
+            }
+            else
+            {
+                <div class="mb-6">
                     <MudButton Variant="Variant.Filled" 
                                Color="Color.Success" 
                                FullWidth="true"
                                Size="Size.Large"
                                OnClick="CompleteDraft"
-                               Class="mb-4"
-                               Style="height: 60px; font-size: 1.2rem;">
-                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Class="mr-2" />
+                               Class="complete-button">
+                        <MudIcon Icon="@Icons.Material.Rounded.CheckCircle" Class="mr-2" />
                         Complete Draft
                     </MudButton>
+                </div>
+            }
+            
+            @* Groups Section *@
+            <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+                <MudIcon Icon="@Icons.Material.Rounded.Casino" Size="Size.Large" Color="Color.Primary" />
+                <div>
+                    <MudText Typo="Typo.h5" Style="font-weight: 700;">Groups</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@_tournament.Name</MudText>
+                </div>
+            </MudStack>
+            
+            <MudGrid Spacing="3">
+                @foreach (var group in _groups.OrderBy(g => g.Name))
+                {
+                    <MudItem xs="12" sm="6" md="@(_groups.Count == 2 ? 6 : 3)">
+                        <div class="group-card @(GetGroupHighlight(group))">
+                            <div class="group-header">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                    <MudText Typo="Typo.h5" Style="font-weight: 700;">
+                                        Group @group.Name
+                                    </MudText>
+                                    <MudChip T="string" Size="Size.Medium" Color="Color.Primary" Variant="Variant.Filled" Style="font-size: 0.95rem;">
+                                        @group.Teams.Count
+                                    </MudChip>
+                                </MudStack>
+                            </div>
+                            <div class="pa-4">
+                                @if (!group.Teams.Any())
+                                {
+                                    <MudText Typo="Typo.body1" Color="Color.Secondary" Style="font-style: italic;">
+                                        Waiting for teams...
+                                    </MudText>
+                                }
+                                else
+                                {
+                                    <MudStack Spacing="2">
+                                        @foreach (var team in group.Teams)
+                                        {
+                                            <MudChip T="string" 
+                                                     Color="@(_lastDraftedTeamId == team.Id ? Color.Success : Color.Default)"
+                                                     Variant="Variant.Filled"
+                                                     Size="Size.Medium"
+                                                     Style="font-size: 1rem; padding: 10px 14px;">
+                                                @team.Name
+                                            </MudChip>
+                                        }
+                                    </MudStack>
+                                }
+                            </div>
+                        </div>
+                    </MudItem>
                 }
+            </MudGrid>
+        </MudItem>
+        
+        @* Right side: Undrafted teams list *@
+        <MudItem xs="12" md="5">
+            <div class="undrafted-panel">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+                    <MudIcon Icon="@Icons.Material.Rounded.List" Size="Size.Large" Color="Color.Primary" />
+                    <div>
+                        <MudText Typo="Typo.h5" Style="font-weight: 700;">Teams to Draft</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary"><strong>@_undraftedTeams.Count</strong> remaining</MudText>
+                    </div>
+                </MudStack>
                 
-                <MudDivider Class="my-4" />
-                
-                @* Undrafted teams list *@
-                <MudText Typo="Typo.subtitle2" Class="mb-2">Undrafted Teams:</MudText>
                 @if (!_undraftedTeams.Any())
                 {
-                    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="font-italic">
+                    <MudText Typo="Typo.body2" Color="Color.Secondary" Style="font-style: italic; text-align: center; padding: 20px;">
                         All teams have been drafted
                     </MudText>
                 }
                 else
                 {
-                    <MudStack Spacing="1">
+                    <MudStack Spacing="2">
                         @foreach (var team in _undraftedTeams)
                         {
-                            <MudChip T="string" 
-                                     Size="Size.Small" 
-                                     Variant="Variant.Outlined"
-                                     Color="@(_currentTeam?.Id == team.Id ? Color.Warning : Color.Default)">
-                                @team.Name
-                            </MudChip>
+                            <div class="team-item-wrapper">
+                                <MudChip T="string" 
+                                         Size="Size.Medium" 
+                                         Variant="@(_currentTeam?.Id == team.Id ? Variant.Filled : Variant.Outlined)"
+                                         Color="@(_currentTeam?.Id == team.Id ? Color.Warning : Color.Default)"
+                                         Style="width: 100%; justify-content: flex-start; padding: 12px 16px; font-size: 1rem;">
+                                    @if (_currentTeam?.Id == team.Id)
+                                    {
+                                        <MudIcon Icon="@Icons.Material.Rounded.Bolt" Class="mr-2" Size="Size.Small" />
+                                    }
+                                    @team.Name
+                                </MudChip>
+                            </div>
                         }
                     </MudStack>
                 }
-            </MudPaper>
+            </div>
         </MudItem>
     </MudGrid>
 }
 
 <style>
-    .dice-container {
+    .dice-container-large {
         display: inline-block;
+        position: relative;
     }
     
-    .dice-container.rolling {
-        animation: shake 0.15s infinite;
+    .dice-container-large.spinning {
+        animation: spin-rattle 0.15s infinite;
     }
     
-    @@keyframes shake {
-        0% { transform: rotate(0deg); }
-        25% { transform: rotate(-15deg); }
-        50% { transform: rotate(0deg); }
-        75% { transform: rotate(15deg); }
-        100% { transform: rotate(0deg); }
+    @@keyframes spin-rattle {
+        0% { transform: rotate(0deg) scale(1) translateY(0); }
+        12% { transform: rotate(-30deg) scale(1.05) translateY(-8px); }
+        25% { transform: rotate(25deg) scale(1.1) translateY(4px); }
+        37% { transform: rotate(-20deg) scale(1.08) translateY(-6px); }
+        50% { transform: rotate(35deg) scale(1.12) translateY(6px); }
+        62% { transform: rotate(-15deg) scale(1.06) translateY(-4px); }
+        75% { transform: rotate(20deg) scale(1.09) translateY(3px); }
+        87% { transform: rotate(-10deg) scale(1.07) translateY(-2px); }
+        100% { transform: rotate(0deg) scale(1) translateY(0); }
     }
     
-    .dice-container.rolling .mud-icon-root {
-        animation: pulse 0.3s infinite;
+    .dice-container-large.spinning .mud-icon-root {
+        animation: dice-rattle-glow 0.3s infinite;
+        filter: drop-shadow(0 0 15px rgba(255,255,255,0.6));
     }
     
-    @@keyframes pulse {
-        0% { transform: scale(1); }
-        50% { transform: scale(1.2); }
-        100% { transform: scale(1); }
+    @@keyframes dice-rattle-glow {
+        0% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(255,255,255,0.6)); }
+        50% { transform: scale(1.15); filter: drop-shadow(0 0 30px rgba(255,255,255,0.9)); }
+        100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(255,255,255,0.6)); }
+    }
+    
+    .pulse-text {
+        animation: text-pulse 1s infinite;
+    }
+    
+    @@keyframes text-pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.8; transform: scale(1.05); }
+    }
+    
+    .cycling-team {
+        animation: team-cycle 0.3s ease-in-out;
+    }
+    
+    @@keyframes team-cycle {
+        0% { opacity: 0; transform: translateY(-10px); }
+        50% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(10px); }
+    }
+    
+    .idle-dice {
+        animation: gentle-float 3s ease-in-out infinite;
+    }
+    
+    @@keyframes gentle-float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-15px); }
+    }
+    
+    .celebration-icon {
+        animation: celebration-bounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    @@keyframes celebration-bounce {
+        0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+        60% { transform: scale(1.2) rotate(10deg); }
+        100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    
+    .team-reveal {
+        animation: team-reveal-slide 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.3s both;
+    }
+    
+    @@keyframes team-reveal-slide {
+        0% { opacity: 0; transform: translateY(30px) scale(0.8); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    
+    .group-reveal {
+        animation: group-reveal-pop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.6s both;
+    }
+    
+    @@keyframes group-reveal-pop {
+        0% { opacity: 0; transform: scale(0); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+    
+    .draft-hero-wrapper.rolling {
+        animation: hero-shake 0.1s infinite;
+    }
+    
+    @@keyframes hero-shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-4px); }
+        75% { transform: translateX(4px); }
+    }
+    
+    .draft-hero-wrapper.reveal {
+        animation: hero-flash 1.5s ease-out;
+    }
+    
+    @@keyframes hero-flash {
+        0% { box-shadow: 0 20px 60px -8px rgba(168, 213, 229, 0.6); }
+        50% { box-shadow: 0 0 100px 15px rgba(255, 215, 0, 0.9), 0 0 150px 25px rgba(255, 255, 255, 0.7); }
+        100% { box-shadow: 0 20px 60px -8px rgba(168, 213, 229, 0.6); }
+    }
+    
+    .draft-hero-wrapper {
+        background: linear-gradient(135deg, #A8D5E5 0%, #D4C1EC 50%, #F5C6D6 100%);
+        border-radius: 32px;
+        padding: 60px 40px;
+        min-height: 450px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 20px 60px -8px rgba(168, 213, 229, 0.6);
+    }
+    
+    .draft-hero-wrapper::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -30%;
+        width: 80%;
+        height: 200%;
+        background: radial-gradient(ellipse, rgba(255,255,255,0.4) 0%, transparent 60%);
+        pointer-events: none;
+    }
+    
+    .draft-hero-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+    
+    .group-card {
+        background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.8) 100%);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        border: 1px solid rgba(0,0,0,0.04);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        overflow: hidden;
+    }
+    
+    .group-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 40px -8px rgba(0,0,0,0.12);
+    }
+    
+    .group-card.highlight {
+        box-shadow: 0 0 0 3px rgba(181, 234, 215, 0.6), 0 16px 40px -8px rgba(181, 234, 215, 0.4);
+    }
+    
+    .group-header {
+        background: linear-gradient(135deg, rgba(168, 213, 229, 0.2) 0%, rgba(212, 193, 236, 0.2) 100%);
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(0,0,0,0.04);
+    }
+    
+    .draft-complete-card {
+        background: linear-gradient(135deg, rgba(181, 234, 215, 0.15) 0%, rgba(168, 213, 229, 0.15) 100%);
+        border-radius: 28px;
+        padding: 48px;
+        text-align: center;
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+    
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #B5EAD7 0%, #9DD9C5 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+        box-shadow: 0 8px 24px rgba(181, 234, 215, 0.5);
+    }
+    
+    .control-panel {
+        background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 28px;
+        border: 1px solid rgba(0,0,0,0.04);
+        box-shadow: 0 8px 32px -8px rgba(0,0,0,0.1);
+    }
+    
+    .roll-button {
+        background: linear-gradient(135deg, #A8D5E5 0%, #D4C1EC 100%) !important;
+        border-radius: 20px !important;
+        height: 72px !important;
+        font-size: 1.3rem !important;
+        font-weight: 700 !important;
+        box-shadow: 0 12px 32px rgba(168, 213, 229, 0.6) !important;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+    
+    .roll-button:hover:not(:disabled) {
+        transform: scale(1.05) !important;
+        box-shadow: 0 16px 40px rgba(168, 213, 229, 0.8) !important;
+    }
+    
+    .undrafted-panel {
+        background: linear-gradient(145deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 28px;
+        border: 1px solid rgba(0,0,0,0.04);
+        box-shadow: 0 8px 32px -8px rgba(0,0,0,0.1);
+        height: 100%;
+    }
+    
+    .team-item-wrapper {
+        transition: all 0.2s ease;
+    }
+    
+    .team-item-wrapper:hover {
+        transform: translateX(4px);
+    }
+    
+    .complete-button {
+        background: linear-gradient(135deg, #B5EAD7 0%, #9DD9C5 100%) !important;
+        border-radius: 18px !important;
+        height: 64px !important;
+        font-size: 1.1rem !important;
+        font-weight: 600 !important;
+        box-shadow: 0 8px 24px rgba(181, 234, 215, 0.5) !important;
     }
 </style>
 
@@ -238,15 +491,48 @@ else
     private bool _loading = true;
     private bool _isRolling;
     private bool _draftComplete;
+    private bool _showReveal;
     private Team? _currentTeam;
     private Group? _targetGroup;
     private int? _lastDraftedTeamId;
+    private string? _cyclingTeamName;
     
     private readonly Random _random = new();
     
     protected override async Task OnInitializedAsync()
     {
         await LoadTournamentAsync();
+        await SetupKeyboardListener();
+    }
+    
+    private async Task SetupKeyboardListener()
+    {
+        await JS.InvokeVoidAsync("eval", @"
+            window.draftKeyHandler = function(e) {
+                if (e.keyCode === 13 || e.key === 'Enter') {
+                    e.preventDefault();
+                    const btn = document.querySelector('.roll-button');
+                    if (btn && !btn.disabled) {
+                        btn.click();
+                    }
+                }
+            };
+            document.addEventListener('keydown', window.draftKeyHandler);
+        ");
+    }
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+    }
+    
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("eval", "document.removeEventListener('keydown', window.draftKeyHandler);");
+        }
+        catch { }
     }
     
     private async Task LoadTournamentAsync()
@@ -274,35 +560,56 @@ else
         return "border: 3px solid transparent; transition: border 0.3s ease;";
     }
     
+    private string GetGroupHighlight(Group group)
+    {
+        if (_targetGroup?.Id == group.Id && !_isRolling)
+        {
+            return "highlight";
+        }
+        return "";
+    }
+    
     private async Task RollDraft()
     {
         if (_isRolling || !_undraftedTeams.Any()) return;
         
         _isRolling = true;
+        _showReveal = false;
         _currentTeam = null;
         _targetGroup = null;
+        _cyclingTeamName = null;
         StateHasChanged();
         
-        // Play rolling sound
-        await PlaySound("roll");
+        // Random duration between 3 and 7 seconds
+        var rollDuration = _random.Next(3000, 7001);
         
-        // Pick a random team
-        var teamIndex = _random.Next(_undraftedTeams.Count);
-        _currentTeam = _undraftedTeams[teamIndex];
+        // Start wheel of fortune sound
+        await PlayWheelOfFortuneSound(rollDuration);
         
-        // Animate for a bit
-        await Task.Delay(1500);
+        // Cycle through team names during the roll
+        var cycleTask = CycleTeamNames(rollDuration);
+        
+        // Wait for the roll to complete
+        await Task.Delay(rollDuration);
+        
+        // Pick the first team in order (not random)
+        _currentTeam = _undraftedTeams.First();
         
         // Get target group (balanced assignment)
         _targetGroup = await TournamentService.GetRandomGroupForDraftAsync(Id);
         
         _isRolling = false;
+        _showReveal = true;
+        _cyclingTeamName = null;
         StateHasChanged();
         
         if (_targetGroup != null && _currentTeam != null)
         {
             // Play success sound
-            await PlaySound("success");
+            await PlaySuccessSound();
+            
+            // Wait for reveal animation
+            await Task.Delay(2000);
             
             // Assign team to group
             await TournamentService.AssignTeamToGroupAsync(_currentTeam.Id, _targetGroup.Id);
@@ -313,37 +620,172 @@ else
             _undraftedTeams = await TournamentService.GetUndraftedTeamsAsync(Id);
             
             Snackbar.Add($"{_currentTeam.Name} drafted to Group {_targetGroup.Name}!", Severity.Success);
+            
+            // Reset reveal state after a moment
+            await Task.Delay(1000);
+            _showReveal = false;
+            StateHasChanged();
         }
-        
-        StateHasChanged();
     }
     
-    private async Task PlaySound(string soundType)
+    private async Task CycleTeamNames(int duration)
+    {
+        var elapsed = 0;
+        var cycleSpeed = 100; // Start at 100ms
+        
+        while (elapsed < duration && _isRolling)
+        {
+            if (_undraftedTeams.Any())
+            {
+                var randomTeam = _undraftedTeams[_random.Next(_undraftedTeams.Count)];
+                _cyclingTeamName = randomTeam.Name;
+                StateHasChanged();
+            }
+            
+            // Gradually slow down the cycling
+            var progress = (double)elapsed / duration;
+            cycleSpeed = (int)(100 + (progress * 400)); // Speed from 100ms to 500ms
+            
+            await Task.Delay(cycleSpeed);
+            elapsed += cycleSpeed;
+        }
+    }
+    
+    private async Task PlayWheelOfFortuneSound(int duration)
     {
         try
         {
-            // Use Web Audio API to play sounds
-            var frequency = soundType == "roll" ? 200 : 600;
-            var duration = soundType == "roll" ? 100 : 200;
+            var durationSec = duration / 1000.0;
             
             await JS.InvokeVoidAsync("eval", $@"
                 (function() {{
                     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                    const oscillator = ctx.createOscillator();
-                    const gainNode = ctx.createGain();
+                    const endTime = ctx.currentTime + {durationSec};
                     
-                    oscillator.connect(gainNode);
-                    gainNode.connect(ctx.destination);
+                    // Create multiple overlapping oscillators for a more complex, mechanical sound
+                    function createRattleSound() {{
+                        // Main low rumble
+                        const osc1 = ctx.createOscillator();
+                        const gain1 = ctx.createGain();
+                        const filter1 = ctx.createBiquadFilter();
+                        
+                        osc1.connect(filter1);
+                        filter1.connect(gain1);
+                        gain1.connect(ctx.destination);
+                        
+                        osc1.type = 'triangle';
+                        filter1.type = 'highpass';
+                        filter1.frequency.value = 80;
+                        
+                        osc1.frequency.setValueAtTime(150, ctx.currentTime);
+                        osc1.frequency.exponentialRampToValueAtTime(80, endTime);
+                        
+                        gain1.gain.setValueAtTime(0.15, ctx.currentTime);
+                        gain1.gain.exponentialRampToValueAtTime(0.05, endTime);
+                        
+                        osc1.start(ctx.currentTime);
+                        osc1.stop(endTime);
+                        
+                        // Clicking rattles
+                        let clickTime = ctx.currentTime;
+                        const minClickInterval = 30;
+                        const maxClickInterval = 180;
+                        let currentInterval = maxClickInterval;
+                        
+                        while (clickTime < endTime) {{
+                            const rattle = ctx.createOscillator();
+                            const rattleGain = ctx.createGain();
+                            const rattleFilter = ctx.createBiquadFilter();
+                            
+                            rattle.connect(rattleFilter);
+                            rattleFilter.connect(rattleGain);
+                            rattleGain.connect(ctx.destination);
+                            
+                            rattle.type = 'square';
+                            rattleFilter.type = 'lowpass';
+                            rattleFilter.frequency.value = 3000;
+                            
+                            const freq = 200 + Math.random() * 400;
+                            rattle.frequency.setValueAtTime(freq, clickTime);
+                            rattle.frequency.exponentialRampToValueAtTime(100, clickTime + 0.08);
+                            
+                            rattleGain.gain.setValueAtTime(0.3, clickTime);
+                            rattleGain.gain.exponentialRampToValueAtTime(0.01, clickTime + 0.08);
+                            
+                            rattle.start(clickTime);
+                            rattle.stop(clickTime + 0.08);
+                            
+                            // Gradually slow down the rattles
+                            const progress = (clickTime - ctx.currentTime) / {durationSec};
+                            currentInterval = minClickInterval + (maxClickInterval - minClickInterval) * progress;
+                            clickTime += currentInterval / 1000;
+                        }}
+                        
+                        // Add some texture noise
+                        const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * {durationSec}, ctx.sampleRate);
+                        const channelData = noiseBuffer.getChannelData(0);
+                        for (let i = 0; i < noiseBuffer.length; i++) {{
+                            channelData[i] = (Math.random() * 2 - 1) * 0.1;
+                        }}
+                        
+                        const noiseSource = ctx.createBufferSource();
+                        const noiseGain = ctx.createGain();
+                        const noiseFilter = ctx.createBiquadFilter();
+                        
+                        noiseSource.buffer = noiseBuffer;
+                        noiseSource.connect(noiseFilter);
+                        noiseFilter.connect(noiseGain);
+                        noiseGain.connect(ctx.destination);
+                        
+                        noiseFilter.type = 'bandpass';
+                        noiseFilter.frequency.value = 1500;
+                        
+                        noiseGain.gain.setValueAtTime(0.08, ctx.currentTime);
+                        noiseGain.gain.exponentialRampToValueAtTime(0.02, endTime);
+                        
+                        noiseSource.start(ctx.currentTime);
+                        noiseSource.stop(endTime);
+                    }}
                     
-                    oscillator.frequency.value = {frequency};
-                    oscillator.type = '{(soundType == "roll" ? "square" : "sine")}';
-                    
-                    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + {duration / 1000.0});
-                    
-                    oscillator.start(ctx.currentTime);
-                    oscillator.stop(ctx.currentTime + {duration / 1000.0});
+                    createRattleSound();
                 }})();
+            ");
+        }
+        catch
+        {
+            // Ignore audio errors
+        }
+    }
+    
+    private async Task PlaySuccessSound()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("eval", @"
+                (function() {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    
+                    // Play a triumphant fanfare
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    
+                    notes.forEach((freq, index) => {
+                        const oscillator = ctx.createOscillator();
+                        const gainNode = ctx.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(ctx.destination);
+                        
+                        oscillator.frequency.value = freq;
+                        oscillator.type = 'sine';
+                        
+                        const startTime = ctx.currentTime + (index * 0.15);
+                        gainNode.gain.setValueAtTime(0.3, startTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
+                        
+                        oscillator.start(startTime);
+                        oscillator.stop(startTime + 0.4);
+                    });
+                })();
             ");
         }
         catch

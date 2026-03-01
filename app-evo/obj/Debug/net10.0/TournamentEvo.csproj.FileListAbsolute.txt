@@ -79,16 +79,7 @@
 /home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.Design.dll
 /home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.Relational.dll
 /home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.EntityFrameworkCore.Sqlite.dll
-/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.Caching.Abstractions.dll
-/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.Caching.Memory.dll
-/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.Configuration.Abstractions.dll
-/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.dll
-/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll
 /home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.DependencyModel.dll
-/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.Logging.dll
-/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.Logging.Abstractions.dll
-/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.Options.dll
-/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.Extensions.Primitives.dll
 /home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Microsoft.NET.StringTools.dll
 /home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/Mono.TextTemplating.dll
 /home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/MudBlazor.dll
@@ -208,7 +199,6 @@
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/scopedcss/projectbundle/TournamentEvo.bundle.scp.css
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/tzxjg6is5z-{0}-7c7lhmh1j6-7c7lhmh1j6.gz
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/0wz98yz2xy-{0}-f96y5mhlyw-f96y5mhlyw.gz
-/home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/wq4mv8bmwz-{0}-hexcdzrnst-hexcdzrnst.gz
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/sx7urouixk-{0}-bqjiyaj88i-bqjiyaj88i.gz
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/nydo4hb6x6-{0}-c2jlpeoesf-c2jlpeoesf.gz
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/rotxwu8h7b-{0}-erw9l3u2r3-erw9l3u2r3.gz
@@ -254,8 +244,6 @@
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/fr0vwj4vtk-{0}-63fj8s7r0e-63fj8s7r0e.gz
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/v9y7tu6vcm-{0}-0j3bgjxly4-0j3bgjxly4.gz
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/ivb5qb73ee-{0}-w97mql0d9w-w97mql0d9w.gz
-/home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/mapz70n28t-{0}-911ktl676v-911ktl676v.gz
-/home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/vigkx7kv4l-{0}-txnlep1bxc-txnlep1bxc.gz
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/ifqsyqdo33-{0}-j23se17w0b-j23se17w0b.gz
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/nrglih99x9-{0}-j23se17w0b-j23se17w0b.gz
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/staticwebassets.build.json
@@ -269,3 +257,7 @@
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/TournamentEvo.pdb
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/TournamentEvo.genruntimeconfig.cache
 /home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/ref/TournamentEvo.dll
+/home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/wq4mv8bmwz-{0}-6f4n7o1nhc-6f4n7o1nhc.gz
+/home/marco/code/playground/WintercupEvo/app-evo/bin/Debug/net10.0/jsconfig.json
+/home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/mapz70n28t-{0}-ax6tuj8tun-ax6tuj8tun.gz
+/home/marco/code/playground/WintercupEvo/app-evo/obj/Debug/net10.0/compressed/vigkx7kv4l-{0}-zr4b1gdhaw-zr4b1gdhaw.gz
