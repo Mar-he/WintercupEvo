@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TournamentEvo")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+20b25d68a0c850aa75c910d055603814020e2e2c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9be839db976caba65738a207fdc67222b4707dcc")]
 [assembly: System.Reflection.AssemblyProductAttribute("TournamentEvo")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TournamentEvo")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

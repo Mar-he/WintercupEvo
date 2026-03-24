@@ -1,0 +1,13 @@
+bin/
+obj/
+.git
+.gitignore
+*.md
+*.db
+*.sqlite
+*.sqlite3
+.vscode/
+.idea/
+*.user
+*.suo
+appsettings.Development.json

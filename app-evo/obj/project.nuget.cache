@@ -1,11 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "v+DlLZNQTsE=",
+  "dgSpecHash": "GYteoaMWBP8=",
   "success": true,
   "projectFilePath": "/home/marco/code/playground/WintercupEvo/app-evo/TournamentEvo.csproj",
   "expectedPackageFiles": [
     "/home/marco/.nuget/packages/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg.sha512",
-    "/home/marco/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.3/microsoft.aspnetcore.app.internal.assets.10.0.3.nupkg.sha512",
+    "/home/marco/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.4/microsoft.aspnetcore.app.internal.assets.10.0.4.nupkg.sha512",
     "/home/marco/.nuget/packages/microsoft.build/17.7.2/microsoft.build.17.7.2.nupkg.sha512",
     "/home/marco/.nuget/packages/microsoft.build.framework/17.14.28/microsoft.build.framework.17.14.28.nupkg.sha512",
     "/home/marco/.nuget/packages/microsoft.build.tasks.core/17.14.28/microsoft.build.tasks.core.17.14.28.nupkg.sha512",
